@@ -10,9 +10,7 @@ export default defineConfig({
       outDir: '.output',
       include: ['src/**/*'],
       exclude: ['**/*.test.*', '**/*.spec.*'],
-      insertTypesEntry: true,
       copyDtsFiles: false,
-      rollupTypes: true,
     }),
   ],
   resolve: {
@@ -31,7 +29,7 @@ export default defineConfig({
       fileName: (format: string, entryName: string) => `${entryName}.${format}.js`,
     },
     rollupOptions: {
-      external: ['vue', 'element-plus'],
+      external: ['vue'],
       output: {
         globals: {
           vue: 'Vue',

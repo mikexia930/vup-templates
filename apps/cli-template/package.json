@@ -27,7 +27,7 @@
     "build": "NODE_ENV=production node esbuild.config.js",
     "build:dev": "NODE_ENV=development node esbuild.config.js --dev",
     "build:watch": "NODE_ENV=development node esbuild.config.js --dev --watch",
-    "start": "node dist/index.js",
+    "start": "node .output/index.js",
     "prepublishOnly": "npm run build",
     "publish:npm": "npm publish",
     "publish:beta": "npm publish --tag beta",
@@ -39,7 +39,6 @@
   "devDependencies": {
     "@types/fs-extra": "^11.0.4",
     "@types/prompts": "^2.4.5",
-    "ts-node": "^10.9.2",
     "esbuild": "^0.25.9"
   },
   "dependencies": {

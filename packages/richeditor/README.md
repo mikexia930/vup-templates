@@ -7,22 +7,22 @@ WangEditor 官网：https://www.wangeditor.com/
 ## 安装
 
 ```bash
-pnpm add @vup/richeditor
+vup package add richeditor  # 选择 @vup/richeditor
 ```
 
 ## 使用方式
 
 ```vue
 <script setup lang="ts">
-import { VRichEditor } from '@vup/richeditor';
+import { RichEditor } from '@vup/richeditor';
 </script>
 
 <template>
-  <VRichEditor v-model="content" />
+  <RichEditor v-model="content" />
 </template>
 ```
 
 ## 注意事项
 
-- 该包依赖 `@vup/ui`，并通过 `peerDependencies` 约束 WangEditor 版本。
+- 可独立使用，宿主提供的 Vue 和 WangEditor 版本需满足 `peerDependencies`。
 - 具体 API 与扩展能力请参考 WangEditor 官方文档。

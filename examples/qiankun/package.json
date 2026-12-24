@@ -15,7 +15,10 @@
     "format": "prettier --write \"src/**/*.{js,ts,vue,json,css,scss}\"",
     "format:check": "prettier --check \"src/**/*.{js,ts,vue,json,css,scss}\""
   },
-  "dependencies": {},
+  "dependencies": {
+    "vue": "catalog:",
+    "vue-router": "catalog:"
+  },
   "devDependencies": {
     "vite-plugin-qiankun": "^1.0.15"
   }

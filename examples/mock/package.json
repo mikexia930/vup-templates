@@ -16,6 +16,8 @@
     "format:check": "prettier --check \"src/**/*.{js,ts,vue,json,css,scss}\""
   },
   "dependencies": {
-    "@vup/mock": "workspace:*"
+    "@vup/mock": "workspace:*",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
   }
 }

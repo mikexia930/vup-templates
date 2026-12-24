@@ -17,9 +17,8 @@
     "format:check": "prettier --check \"src/**/*.{js,ts,vue,json,css,scss}\""
   },
   "dependencies": {
-    "qiankun": "^2.10.6"
-  },
-  "devDependencies": {
-    "vite-plugin-qiankun": "^1.0.15"
+    "qiankun": "^2.10.6",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
   }
 }

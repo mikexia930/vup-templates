@@ -4,7 +4,7 @@
 
 - 模块化模板能力演示（`src/modules/demo`）
 - 基础请求层（`src/api/request.ts`，默认自包含）
-- 可选 UI 封装层（需要时通过 `vup package add @vup/ui` 接入）
+- 可选 UI 封装层（需要时通过 `vup package add ui` 接入）
 
 ## 模板定位
 
@@ -82,7 +82,7 @@ request.get('/api/template-demo/tasks', {
 
 ## UI 约定
 
-- 需要统一组件封装时，通过 `vup package add @vup/ui` 接入 `V*` 组件
+- 需要统一组件封装时，通过 `vup package add ui` 接入 `V*` 组件
 - 页面层尽量保持结构清晰，样式轻量
 - 组件命名和封装边界优先于“炫技样式”
 

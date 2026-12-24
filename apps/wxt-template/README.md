@@ -32,16 +32,15 @@ apps/wxt-template/
 ├── src/
 │   ├── common/
 │   │   └── extension-state.ts        # 跨 entrypoint 共享的 browser.storage 封装
-│   ├── entrypoints/
+│   └── entrypoints/
 │   │   ├── background.ts             # Manifest V3 service worker
 │   │   ├── content.ts                # 内容脚本示例
 │   │   ├── popup/                    # 扩展弹窗
 │   │   ├── options/                  # 设置页
 │   │   └── newtab/                   # 新标签页展示页
 │   │       └── modules/demo/         # 只属于 newtab 的展示模块
-│   └── manifest.ts
 ├── public/icon/
-├── wxt.config.ts
+├── wxt.config.ts                     # 扩展权限与 WXT 配置
 └── README.md
 ```
 

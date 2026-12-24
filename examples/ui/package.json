@@ -18,7 +18,11 @@
   "dependencies": {
     "@vup/ui": "workspace:*",
     "@vup/richeditor": "workspace:*",
-    "@vup/iconfont": "workspace:*"
+    "@vup/iconfont": "workspace:*",
+    "vue": "catalog:",
+    "vue-router": "catalog:",
+    "pinia": "catalog:",
+    "vue-i18n": "catalog:"
   },
   "devDependencies": {}
 }

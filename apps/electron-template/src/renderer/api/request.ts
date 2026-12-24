@@ -1,7 +1,7 @@
 /**
  * 应用侧最小请求适配层。
  *
- * 模板默认保持自包含，真实项目需要共享请求能力时再通过 vup package add @vup/http 接入。
+ * 模板默认保持自包含，真实项目需要共享请求能力时再通过 vup package add http 接入。
  */
 
 export interface RequestOptions extends RequestInit {

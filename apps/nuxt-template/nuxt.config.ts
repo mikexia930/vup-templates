@@ -68,10 +68,6 @@ export default defineNuxtConfig({
       : {}),
   },
   nitro: {
-    // 服务端构建优化（避免大依赖打包）
-    externals: {
-      inline: ['@vueuse/core'], // 常用工具库内联，减少请求
-    },
     ...(apiProxyTarget
       ? {
           // 服务端代理 api，捕获 path 为 /api 的请求，可以自定义，也可配置多个代理

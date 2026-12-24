@@ -6,6 +6,6 @@ export { VIconFont, VIconFontProps };
 
 export default {
   install(app: App) {
-    app.component(VIconFont.name, VIconFont);
+    app.component('VIconFont', VIconFont);
   },
 };

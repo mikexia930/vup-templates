@@ -1,7 +1,6 @@
 import path from 'node:path';
 
 import vue from '@vitejs/plugin-vue';
-import vueJsx from '@vitejs/plugin-vue-jsx';
 import AutoImport from 'unplugin-auto-import/vite';
 import { defineConfig, mergeConfig } from 'vite';
 
@@ -10,7 +9,6 @@ export default mergeConfig(
     root: '.',
     plugins: [
       vue(),
-      vueJsx(),
       AutoImport({
         imports: ['vue', 'vue-router', 'pinia', 'vue-i18n'],
         dts: path.resolve(__dirname, 'auto-imports.d.ts'),
@@ -37,7 +35,6 @@ export default mergeConfig(
         output: {
           manualChunks: {
             vendor: ['vue', 'vue-router', 'pinia'],
-            utils: ['lodash-es', 'dayjs'],
           },
         },
       },

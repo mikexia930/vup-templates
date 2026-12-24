@@ -21,14 +21,14 @@ pnpm dev
 查看命令帮助：
 
 ```bash
-pnpm dev -- --help
+pnpm dev --help
 ```
 
 构建后运行：
 
 ```bash
 pnpm build
-node .output/index.js --help
+pnpm start --help
 ```
 
 ## 常用命令

@@ -17,6 +17,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@vup/pwa": "workspace:*"
+    "@vup/pwa": "workspace:*",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
   }
 }

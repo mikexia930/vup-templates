@@ -44,5 +44,5 @@ logs/
 .env.local
 .env.*.local
 
-# Build artifacts (keep dist/)
+# Build artifacts (keep .output/)
 *.map
