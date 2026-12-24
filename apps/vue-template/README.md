@@ -1,62 +1,39 @@
 # Vue SPA 模板
 
-基于 Vue 3 + TypeScript + Vite 的 SPA 模板，默认包含：
+基于 Vue 3、TypeScript 和 Vite。双语任务清单可直接运行，无需后端或共享包。
 
-- 模块化模板能力演示（`src/modules/demo`）
-- 基础请求层（`src/api/request.ts`，默认自包含）
-- 可选 UI 封装层（需要时通过 `vup package add ui` 接入）
+## 运行与检查
 
-## 模板定位
-
-- **主语是 Vue SPA 工程结构**，用于后台、Dashboard、企业应用。
-- **请求按职责组织**：应用处理通用请求，模块定义业务接口，共享包按需接入。
-- **业务代码按模块聚合**：页面、组件、store、api、types、locales 就近放在模块目录。
-- **demo 保持轻量但不偷懒**：样式和交互简化，目录和功能划分遵守模板最佳实践。
-
-## 快速开始
+在工作区根目录运行 `pnpm install`，再进入应用目录。
 
 ```bash
-pnpm install
 pnpm dev
-```
-
-默认访问 `http://localhost:9301`。初始语言在 `src/locales/index.ts`
-设置为中文，切换语言后页面和后续请求同步更新。
-
-## 常用命令
-
-```bash
-pnpm build
-pnpm type-check
 pnpm test
+pnpm type-check
 pnpm lint
-pnpm lint:fix
-pnpm format
 pnpm format:check
+pnpm build
 ```
 
-## 当前目录结构（已同步）
+打开 `http://localhost:9301` 会跳转到
+`/demo`。勾选任务后，进度和筛选结果会同步更新。切换语言会保留当前筛选。任务数据只保存在当前页面，刷新或离开后重置。
 
-```txt
-src/
-├── api/
-│   ├── request.ts                # 应用侧最小请求适配层
-│   └── types.ts
-├── locales/                      # 根语言包（全局公共文案）
-├── modules/
-│   └── demo/
-│       ├── api/                  # 模块数据访问与接口契约类型
-│       ├── components/           # 模块内展示组件
-│       ├── locales/              # 模块文案
-│       ├── stores/               # 模块状态
-│       ├── types/                # 模块级共享类型
-│       └── views/                # 页面入口
-├── router/
-│   └── routes.ts                 # /demo
-├── views/empty/Empty.vue
-├── App.vue
-└── main.ts                       # 应用入口
-```
+## 从示例开始开发
+
+从 `src/router/routes.ts` 找到页面入口。路由通过 `src/modules/demo/index.ts`
+加载页面，模块内部包含：
+
+- `views/DemoPage.vue` 管理交互和页面状态。跨页面共享状态时再使用 Pinia。
+- `tasks.ts` 提供本地数据和筛选逻辑，`tasks.test.mjs` 验证筛选与重置行为。
+- `locales/` 存放中英文文案，由 `src/locales/` 按模块名自动聚合。
+
+### 替换首页
+
+1. 创建自己的首页。在 `src/router/routes.ts` 中让 `/` 指向新页面，移除 `/demo`
+   路由和 `loadDemoPage` 导入。保留最后的 404 路由。
+2. 删除 `src/modules/demo/`。示例数据、文案和测试会一起移除。
+3. 运行 `pnpm test` 和
+   `pnpm build`，打开首页和一个不存在的地址，确认 404 页可以返回首页。
 
 ## 请求层约定
 
@@ -78,21 +55,10 @@ src/
 [可选的 @vup/http](../../packages/http/README.md)，搜索等场景可显式设置
 `mode: 'takeLatest'` 和固定 `cancelKey`，其他请求默认并行。
 
-## UI 约定
+## 可选能力
 
-- 需要统一组件封装时，通过 `vup package add ui` 接入 `V*` 组件
-- 页面层尽量保持结构清晰，样式轻量
-- 组件命名和封装边界优先于“炫技样式”
-
-## 路由与 demo 说明
-
-- 默认首页重定向到 `/demo`
-- `demo` 模块是模板能力演示，包含快速开始、核心特性、目录结构和运行时交互
-- `demo` 自身按 views / components / stores / api / types /
-  locales 分层，作为新业务模块的参考
-- `empty` 页面用于兜底路由
-
-## 相关示例
+需要统一 UI 时，用 `vup package add ui` 添加源码，按
+[UI 文档](../../packages/ui/README.md) 声明依赖并注册所需组件。
 
 专项能力示例已拆到根目录 `examples/`：
 
@@ -100,20 +66,4 @@ src/
 - `vup example add pwa`：PWA 接入示例（`examples/pwa`）
 - `vup example add qiankun`：qiankun 子应用接入示例（`examples/qiankun`）
 
-## 文档地址
-
-### 框架与工程
-
-- [Vue 3](https://vuejs.org/)
-- [Vite](https://vitejs.dev/)
-- [Vue Router](https://router.vuejs.org/)
-- [Pinia](https://pinia.vuejs.org/)
-- [Vue i18n](https://vue-i18n.intlify.dev/)
-- [TypeScript](https://www.typescriptlang.org/)
-- [Tailwind CSS](https://tailwindcss.com/)
-
-### 项目内相关文档
-
-- [根目录 README](../../README.md)
-- [@vup/http 文档](../../packages/http/README.md)
-- [@vup/ui 文档](../../packages/ui/README.md)
+更多命令见[工作区 README](../../README.md)。
