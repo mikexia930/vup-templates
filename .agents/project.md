@@ -24,9 +24,8 @@
 
 ## Commands
 
-- install: `pnpm install`
-- lint all: `pnpm lint:all`
-- build all: `pnpm build:all`
+- 主工作区在根目录执行 `pnpm install`、`pnpm lint:all` 和 `pnpm build:all`。
+- 成员范围和公共版本见 `pnpm-workspace.yaml`。
 
 ## Module Style
 
@@ -46,4 +45,5 @@
 
 - 如果本文件与实际目录不一致，以实际目录和 `package.json`
   为准，并在本文件补充事实。
-- `workspaceIsolate: true` 的应用在应用目录内独立安装和运行命令。
+- `workspaceIsolate: true` 的应用在应用目录运行
+  `pnpm install --ignore-workspace`，单独构建。

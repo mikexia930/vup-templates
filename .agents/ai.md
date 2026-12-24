@@ -6,7 +6,8 @@
 
 每次任务只按下面顺序加载必要上下文：
 
-1. 先读 `.agents/project.md`，确认当前项目事实。
+1. 先读 `.agents/project.md`，确认当前项目事实。涉及既有决策时，按需查阅根目录
+   `MEMORY.md`。
 2. 再读 `.agents/_core/rules/core.md` 和 `.agents/_core/rules/module.md`。
 3. 根据任务只读一个 `.agents/_core/tasks/*.md`。
 4. 只有 task 明确要求，才读一个 `.agents/_core/stacks/*.md`。
@@ -51,14 +52,10 @@ Stack 文件只记录 vup 的平台差异，不教框架基础用法。
 
 ## 工作原则
 
-- **模板默认自包含**：`src/api/request.ts`
-  用原生 fetch（Nuxt 用 ofetch），不默认依赖共享包。`@vup/http`、`@vup/ui`、`@vup/ui-mobile`、`@vup/mock`
-  是可选升级——项目已接入时优先复用，未接入时不擅自引入，需要时先
-  `vup package add`。
-- 优先使用 vup 已有模板和资源：`vup app add`、`vup package add`、`vup example add`；不手搓模板结构替代命令。
-- 文件落点按 task 约定执行；不确定目标 app 或模块边界时先查项目文件，再问用户。
-- 执行 `vup app add` / `vup package add` / `vup example add`
-  后，立即把结果同步进 `.agents/project.md` 的 Apps / Packages / Examples。
+- 修改业务功能前，从用户操作出发，核对涉及的页面状态、接口契约和异常反馈，验证完整路径。
+- 涉及依赖或工作区时，查阅 `.agents/_core/rules/filesystem.md`。
+- 只有出现值得长期保留的项目决策时，才创建或更新根目录
+  `MEMORY.md`。记录决定及原因，跳过临时进度和敏感信息。
 - 新增依赖、删除文件、改 workspace 配置、改部署配置前必须说明影响并等用户确认。
 - 小改动直接实现；业务规则、UI 细节、数据结构不明确时再停下来问。
 
@@ -66,6 +63,7 @@ Stack 文件只记录 vup 的平台差异，不教框架基础用法。
 
 优先使用目标 app/package 自带脚本。找不到脚本时再查看根 `package.json`。
 
-- 全仓库：`pnpm lint:all`、`pnpm build:all`
+- 主工作区：`pnpm lint:all`、`pnpm build:all`
 - 单应用：`pnpm --filter <name> lint`、`pnpm --filter <name> build`
-- `workspaceIsolate: true` 的应用在应用目录内运行自己的命令。
+- `workspaceIsolate: true` 的应用在应用目录内使用
+  `pnpm install --ignore-workspace`，单独验证。

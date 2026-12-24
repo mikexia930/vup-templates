@@ -1,82 +1,56 @@
-# 🚀 VUP CLI Templates - 多框架开发模板集合
+# VUP Template
 
-VUP
-CLI 的多框架开发模板集合，包含 Vue、Nuxt、VitePress、NestJS、Qiankun、UniApp、Capacitor、Electron、WXT、CLI、Component、Package、MCP 等多种技术栈的完整开发模板。同时仓库内提供共享能力包与 Examples 参考层，用于验证 monorepo 接入与能力封装。
+VUP 的基础工程是一个 pnpm Monorepo。应用、共享包和示例直接使用各自的
+`package.json`。VUP CLI 负责创建项目和添加资源，日常开发与构建可以直接用 pnpm。
 
-## ✨ 特性
+## 快速开始
 
-- 🚀 **VUP CLI 集成** - 通过 `vup app add` 创建应用，`vup package add`
-  添加功能包，`vup example add` 获取专项能力参考示例
-- 🏗️ **Monorepo 架构** - 基于 pnpm workspace 的多包管理
-- 🎯 **多框架支持** - Vue、Nuxt、VitePress、NestJS、UniApp 等
-- 🔧 **TypeScript** - 完整的类型支持
-- ⚡ **现代化工具链** - Vite、ESLint、Prettier、Tailwind CSS
-- 📦 **统一依赖管理** - 共享依赖，减少重复安装
-- 🌍 **国际化支持** - 多语言开发模板
-- 🚀 **一键部署** - 集成 Vercel、Docker 等部署方案
-- 📱 **跨平台开发** - Web、移动端、桌面端全覆盖
-- 🔄 **版本管理** - 集成 release-it 进行版本控制
-- 🎨 **代码规范** - 统一的 ESLint 和 Prettier 配置
+建议使用 Node.js 22.12+ 和 pnpm 10。下面以 Vue 应用为例。
 
-## 🛠️ 技术栈
-
-### 前端框架
-
-| 技术       | 版本  | 说明                    |
-| ---------- | ----- | ----------------------- |
-| Vue        | 3.5+  | 渐进式JavaScript框架    |
-| Nuxt       | 4.0+  | Vue.js全栈框架          |
-| VitePress  | 2.0+  | Vue驱动的静态站点生成器 |
-| UniApp     | 3.0+  | 跨平台应用开发框架      |
-| Capacitor  | 7.0+  | 混合应用开发平台        |
-| Electron   | -     | 桌面应用开发框架        |
-| Qiankun    | -     | 微前端框架              |
-| WXT        | 3.0+  | 浏览器扩展开发框架      |
-| Vue Router | 4.0+  | Vue 路由管理器          |
-| Pinia      | 3.0+  | Vue 状态管理库          |
-| vue-i18n   | 11.0+ | Vue 国际化插件          |
-
-### 后端框架
-
-| 技术                      | 版本  | 说明              |
-| ------------------------- | ----- | ----------------- |
-| NestJS                    | 11.0+ | Node.js企业级框架 |
-| @modelcontextprotocol/sdk | -     | MCP 协议 SDK      |
-
-### 开发工具
-
-| 技术         | 版本  | 说明                         |
-| ------------ | ----- | ---------------------------- |
-| VUP CLI      | 1.0+  | 项目创建和管理工具           |
-| TypeScript   | 5.0+  | JavaScript的超集             |
-| Vite         | 6.0+  | 下一代前端构建工具           |
-| pnpm         | 10.0+ | 快速、节省磁盘空间的包管理器 |
-| ESLint       | 9.0+  | 代码质量检查工具             |
-| Prettier     | 3.0+  | 代码格式化工具               |
-| Tailwind CSS | 4.0+  | 实用优先的CSS框架            |
-| SCSS         | -     | CSS 预处理器                 |
-| release-it   | -     | 版本管理和发布工具           |
-
-## 📁 项目结构
-
+```bash
+npm install -g vup-cli
+vup init my-project
+cd my-project
+vup app add web  # 选择 vue
+pnpm install
+pnpm --filter web dev
 ```
-project-vue/
-├── apps/       # 正式应用模板层（供 vup app add 使用）
-├── examples/   # Examples 参考层（供 vup example add 使用，不作为正式模板分发）
-│   ├── mock/   # @vup/mock 接入示例
-│   ├── pwa/    # @vup/pwa 接入示例
-│   ├── qiankun/ # qiankun 子应用接入示例
-│   └── ui/     # UI 示例
-├── packages/   # 共享功能包层（供 vup package add 使用）
-│   ├── http/   # 共享请求层（@vup/http）
-│   ├── mock/   # 共享 Mock 能力（@vup/mock，MSW）
-│   ├── pwa/    # 共享 PWA 接入层（@vup/pwa）
-│   ├── ui-mobile/ # 移动端 UI 封装（@vup/ui-mobile）
-│   ├── ui/     # UI 组件库（@vup/ui）
-│   └── ...     # 其他共享包
-├── deploy/     # Docker 部署配置
-└── _shared/    # 共享资源与主题
-```
+
+直接开发模板仓库时，在仓库根目录运行 `pnpm install`，再运行
+`pnpm --dir apps/vue-template dev`。维护 CLI 应用模板请看
+[`apps/cli-template`](./apps/cli-template/README.md)。
+
+需要 AI 协作时，用 `vup skill init` 和 `vup skill add` 配置项目指令。
+`.agents/project.md` 记录已接入的应用和常用命令。长期决策及原因按需沉淀到项目的
+`MEMORY.md`，模板不预建该文件。
+
+## 工程结构
+
+| 位置                  | 维护内容                         |
+| --------------------- | -------------------------------- |
+| `package.json`        | 根工程命令、公共开发工具         |
+| `pnpm-workspace.yaml` | 工作区成员、共同升级的依赖版本   |
+| `apps/`               | 各技术栈应用                     |
+| `packages/`           | 可按需接入的共享包               |
+| `examples/`           | 演示共享能力的使用方式           |
+| `_shared/`            | 主题样式和静态资源               |
+| `.agents/`            | 人和 AI 共用的项目事实与开发约定 |
+| `deploy/`             | 部署配置                         |
+
+## 依赖与版本
+
+- 谁直接使用依赖，谁在自己的 `package.json`
+  中声明。只在一个应用中使用的依赖就地维护版本。
+- Vue、Vue Router、Pinia 和 Vue I18n 的公共版本由根工作区的 `catalog`
+  维护。按需声明，例如 `"vue": "catalog:"`。升级时修改对应条目，在根目录执行
+  `pnpm install` 并验证使用方。
+- 内部包使用 `workspace:*`。共享组件在 `peerDependencies`
+  中写明支持的宿主版本范围。
+- 添加应用前，已有工程应核对模板引用的 Catalog 条目和版本要求。不要直接覆盖项目的版本。
+- [uni-app](./apps/uniapp-template/README.md)
+  使用独立依赖和锁文件。在应用目录执行
+  `pnpm install --ignore-workspace --frozen-lockfile`，再运行
+  `pnpm dev`。根工作区的批量命令不会包含独立应用。
 
 ## 🎨 \_shared/assets 主题与使用方法
 
@@ -95,60 +69,15 @@ project-vue/
 import '@_shared/assets/styles/theme.scss';
 ```
 
-2. 使用 Tailwind 令牌（如项目启用 Tailwind），大部分模版已载入。
+2. 使用 Tailwind 令牌（如项目启用 Tailwind），大部分模板已载入。
 
 ```ts
 import '@_shared/assets/styles/tailwind.scss';
 ```
 
-## 🚀 快速开始
-
-### 1. 安装 VUP CLI
-
-```bash
-# 全局安装 vup-cli
-npm install -g vup-cli
-```
-
-### 2. 创建项目
-
-```bash
-# 添加新应用
-vup app add my-app
-
-# 选择模板类型
-? 请选择项目模板:
-  ❯ Vue 3 模板 (vue-template)
-    Nuxt 4 模板 (nuxt-template)
-    VitePress 文档模板 (vitepress-template)
-    NestJS 后端模板 (nest-template)
-    Qiankun 微前端模板 (qiankun-template)
-    UniApp 跨平台模板 (uniapp-template)
-    Capacitor 混合应用模板 (capacitor-template)
-    Electron 桌面应用模板 (electron-template)
-    WXT 浏览器扩展模板 (wxt-template)
-    CLI 命令行工具模板 (cli-template)
-    Component 组件库模板 (component-template)
-    Package 纯 TS 包模板 (package-template)
-    MCP 服务器模板 (mcp-template)
-```
-
-### 3. 启动开发服务器
-
-```bash
-# 进入应用目录
-cd apps/my-app
-
-# 安装依赖
-pnpm install
-
-# 启动开发服务器
-pnpm dev
-```
-
 ## 📖 模板概览
 
-`apps/` 目录只放正式模板；专项能力演示请看下方 `examples/`。
+应用模板位于 `apps/<名称>-template/`，专项示例位于 `examples/`。
 
 `.template.config.json` 是基座资源清单，按资源类型分组：
 
@@ -176,33 +105,13 @@ pnpm dev
 | **package-template**   | TypeScript + tsup              | 纯 TS npm 包、基建库、SDK            | [查看文档](./apps/package-template/README.md)   |
 | **mcp-template**       | MCP + TypeScript               | MCP 服务器开发框架                   | [查看文档](./apps/mcp-template/README.md)       |
 
-### 4. 添加功能包
+### 添加功能包与示例
 
-```bash
-# 为已有项目添加功能包
-vup package add my-package
+命令参数是目录名。以 HTTP 包为例，运行 `vup package add http`，再选择
+`@vup/http`。在实际使用它的应用中添加 `"@vup/http": "workspace:*"`。
 
-# 选择功能包
-? 请选择功能包:
-  ❯ @vup/ui - UI 组件库
-    @vup/iconfont - Iconfont 图标组件
-    @vup/richeditor - 富文本编辑器
-    @vup/nest-upload - NestJS 上传模块
-```
-
-### 5. 查看专项示例
-
-```bash
-# 查看或复制单能力参考示例
-vup example add mock
-vup example add pwa
-vup example add qiankun
-vup example add ui
-```
-
-`vup example add` 面向 `examples/`
-参考层。它用于学习某个能力如何接入或运行示例工程，不等同于 `vup app add`
-创建正式应用模板，也不等同于 `vup package add` 安装共享功能包。
+如需示例，运行 `vup example add mock`
+并选择相应模板。先添加示例依赖的共享包，再从根目录执行 `pnpm install`。
 
 ## 📦 功能包概览
 
@@ -256,7 +165,7 @@ vup example add ui
 `@vup/http`，把上面第 1 层替换为基于 `@vup/http` 的适配：
 
 ```bash
-vup package add @vup/http
+vup package add http  # 选择 @vup/http
 ```
 
 参考文档：
@@ -276,7 +185,7 @@ vup package add @vup/http
 `@vup/mock`（MSW）：
 
 ```bash
-vup package add @vup/mock
+vup package add mock  # 选择 @vup/mock
 ```
 
 约定：
@@ -301,7 +210,10 @@ Nuxt 受框架约定影响，`pages/components/composables` 不应强行迁移�
 
 ## ✅ 模板验收清单（建议）
 
-在新增/调整模板后，建议至少完成以下检查：
+在模板仓库运行
+`node --test apps/workspace.test.mjs`，检查工作区成员和 uni-app 在未安装根依赖时的类型检查、H5 与微信小程序构建。测试在临时目录安装依赖。
+
+根据本次改动选择相关检查。
 
 - 路由：模板首页与核心页面可正常访问，示例工程的介绍页可独立打开
 - i18n：中英文切换正常
@@ -362,7 +274,7 @@ git push --follow-tags
 ### 构建和部署
 
 ```bash
-# 构建所有应用
+# 构建主工作区应用
 pnpm build:all
 
 # Vercel 预览部署
@@ -496,7 +408,7 @@ VITE_ENABLE_ANALYTICS=false
 {
   "buildCommand": "cd apps/{project_name} && pnpm build",
   "outputDirectory": "apps/{project_name}/.output",
-  "installCommand": "pnpm install --no-frozen-lockfile && cd apps/{project_name} && pnpm install --no-frozen-lockfile",
+  "installCommand": "pnpm install --no-frozen-lockfile",
   "devCommand": "cd apps/{project_name} && pnpm dev"
 }
 ```

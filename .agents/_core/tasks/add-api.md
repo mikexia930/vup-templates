@@ -14,7 +14,7 @@
 
 - Vue/Electron/Capacitor/WXT：默认使用模板自带的自包含
   `src/api/request.ts`（原生 fetch）；项目已接入 `@vup/http`
-  时优先复用，需要共享能力时再用 `vup package add @vup/http` 接入。
+  时优先复用，需要共享能力时再用 `vup package add http` 接入。
 - Nuxt：使用 ofetch / `$fetch` / `useFetch`，不要引入
   `@vup/http`；内置 demo 数据用 Nitro server route（`src/server/api/*`）。
 - uni-app：使用项目内 `src/libs/http` 适配层。

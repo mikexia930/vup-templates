@@ -9,21 +9,19 @@
 - `.agents/_core/rules/filesystem.md`
 - 需要判断平台差异时，再读对应 `.agents/_core/stacks/<stack>.md`
 
-## 规则
+## 操作
 
-- 正式应用用 `vup app add <app-name>`。
-- 共享功能包用 `vup package add <package-name>`。
-- 示例工程用 `vup example add <example-name>`。
-- 不手工复制 `apps/`、`packages/`、`examples/` 下的模板目录来替代 vup 命令。
-- 命令可能是交互式时，优先让用户执行并回传输出；只有用户明确同意，AI 才走本地拷贝降级方案。
-
-## 完成后
-
-- 更新 `.agents/project.md` 的 Apps / Packages / Examples / Commands。
-- 检查目标目录的 `package.json` 名称是否符合用户项目名。
-- 如应用声明 `workspaceIsolate: true`，确认 workspace 排除项是否存在。
+- 新项目用 `vup init <项目名>`，进入项目根目录后再添加资源。
+- 应用用 `vup app add <目录名>`，示例用 `vup example add <目录名>`。
+- 共享包用 `vup package add <目录名>`。例如运行 `vup package add http` 后选择
+  `@vup/http`。保留包名，由使用方声明依赖。
+- 确认模板选择，不手工复制模板目录。根据实际结果更新 `.agents/project.md`。
 
 ## 验证
 
-- `pnpm install`
-- 目标 app/package 有脚本时运行对应 lint/build。
+- 普通资源在根目录运行 `pnpm install`，用 `pnpm list -r --depth -1`
+  确认成员。核对示例引用的内部包是否齐全。
+- 独立应用应被工作区排除。在应用目录运行
+  `pnpm install --ignore-workspace --frozen-lockfile`。更换模板时检查旧排除项。
+- 运行目标的检查和构建脚本。uni-app 运行 `pnpm type-check` 和目标平台构建，例如
+  `pnpm build:h5`。
