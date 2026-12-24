@@ -1,6 +1,6 @@
 // 公开工具（无需认证）
-import { defineTool } from '../framework';
-import type { ToolContext, ToolDefinition } from '../framework';
+import { defineTool } from '../framework/index.js';
+import type { ToolContext, ToolDefinition } from '../framework/index.js';
 
 /**
  * 搜索公开文档（无需登录）

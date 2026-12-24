@@ -107,6 +107,7 @@
       "http": {
         "action": "加载 Mock 数据",
         "loading": "加载中...",
+        "error": "任务加载失败，请重新加载。",
         "requestLine": "GET /api/template-demo/tasks",
         "time": "ofetch 耗时 {duration}ms"
       }

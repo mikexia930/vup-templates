@@ -1,4 +1,4 @@
-import type { ToolDefinition, ToolRegistry, ToolContext } from './types';
+import type { ToolDefinition, ToolRegistry, ToolContext } from './types.js';
 
 /**
  * 创建工具注册表

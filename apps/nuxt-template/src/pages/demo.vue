@@ -29,6 +29,7 @@ onMounted(() => {
       :demo-language="demoRuntimeStore.demoLanguage"
       :is-requesting="demoRuntimeStore.isRequesting"
       :task-response="demoRuntimeStore.taskResponse"
+      :task-load-failed="demoRuntimeStore.taskLoadFailed"
       @load-tasks="demoRuntimeStore.loadTasks"
       @reset-counter="demoRuntimeStore.resetCounter"
       @set-active-tab="demoRuntimeStore.setActiveTab"

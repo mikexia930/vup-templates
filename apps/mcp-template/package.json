@@ -1,12 +1,13 @@
 {
   "name": "mcp",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "./.output/server.js",
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "dev:remote": "tsx watch src/server.ts --remote",
     "build": "tsc",
+    "test": "pnpm run build && node --test test/stdio.test.mjs",
     "start": "node .output/server.js",
     "start:remote": "node .output/server.js --remote",
     "lint": "eslint src/ --ext .ts,.js",

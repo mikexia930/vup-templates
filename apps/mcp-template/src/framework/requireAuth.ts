@@ -1,6 +1,6 @@
 // framework/requireAuth.ts
 import { UrlElicitationRequiredError } from '@modelcontextprotocol/sdk/types.js';
-import type { ToolHandler, ToolContext } from './types';
+import type { ToolHandler, ToolContext } from './types.js';
 
 /**
  * 认证配置

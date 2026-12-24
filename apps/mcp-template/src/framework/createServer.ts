@@ -8,8 +8,8 @@ import fastifyStatic from '@fastify/static';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import type { McpServerConfig, ToolRegistry } from './types';
-import { setAuthConfig } from './requireAuth';
+import type { McpServerConfig, ToolRegistry } from './types.js';
+import { setAuthConfig } from './requireAuth.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -44,7 +44,7 @@ export async function createMcpServer(config: McpServerConfig, registry: ToolReg
  * 创建 STDIO 模式服务器
  */
 async function createStdioServer(name: string, version: string, registry: ToolRegistry) {
-  console.log('🚀 运行在本地 STDIO 模式（供 Cursor 直接调用）');
+  console.error('🚀 运行在本地 STDIO 模式（供 Cursor 直接调用）');
 
   const server = new Server(
     { name, version },
@@ -64,7 +64,7 @@ async function createStdioServer(name: string, version: string, registry: ToolRe
 
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.log('✅ MCP 服务器已启动（STDIO 模式）');
+  console.error('✅ MCP 服务器已启动（STDIO 模式）');
 }
 
 /**
@@ -83,7 +83,7 @@ async function createSseServer(
 
   // 静态文件（登录页）
   await fastify.register(fastifyStatic, {
-    root: join(__dirname, '../public'),
+    root: join(__dirname, '../../public'),
     prefix: '/',
   });
 

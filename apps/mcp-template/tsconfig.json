@@ -3,7 +3,8 @@
   "compilerOptions": {
     "outDir": "./.output",
     "baseUrl": ".",
-    "moduleResolution": "bundler",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "skipLibCheck": true,
     "paths": {
       "@/*": ["./src/*"],

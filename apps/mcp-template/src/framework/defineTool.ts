@@ -1,5 +1,5 @@
-import type { ToolDefinition, ToolHandler } from './types';
-import { requireAuth } from './requireAuth';
+import type { ToolDefinition, ToolHandler } from './types.js';
+import { requireAuth } from './requireAuth.js';
 
 /**
  * 定义工具的辅助函数

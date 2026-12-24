@@ -1,5 +1,9 @@
 <script setup lang="ts">
 const { t } = useI18n();
+
+function scrollToSection(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
 </script>
 
 <template>
@@ -22,22 +26,14 @@ const { t } = useI18n();
         <button
           type="button"
           class="bg-primary-5 text-neutral-0 shadow-primary-2 inline-flex min-h-[44px] items-center rounded-lg px-5 text-sm font-bold no-underline shadow-sm"
-          @click="
-            document
-              .getElementById('quickstart')
-              ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-          "
+          @click="scrollToSection('quickstart')"
         >
           {{ t('demo.hero.primaryAction') }}
         </button>
         <button
           type="button"
           class="border-neutral-4 bg-neutral-0 text-neutral-8 inline-flex min-h-[44px] items-center rounded-lg border px-5 text-sm font-bold no-underline"
-          @click="
-            document
-              .getElementById('structure')
-              ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-          "
+          @click="scrollToSection('structure')"
         >
           {{ t('demo.hero.secondaryAction') }}
         </button>

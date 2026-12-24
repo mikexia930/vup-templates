@@ -107,6 +107,7 @@
       "http": {
         "action": "Load Mock Data",
         "loading": "Loading...",
+        "error": "Could not load tasks. Please try again.",
         "requestLine": "GET /api/template-demo/tasks",
         "time": "{duration}ms via ofetch"
       }

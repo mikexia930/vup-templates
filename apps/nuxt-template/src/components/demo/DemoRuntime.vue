@@ -8,6 +8,7 @@ const props = defineProps<{
   demoLanguage: DemoLanguage;
   isRequesting: boolean;
   taskResponse: DemoTaskResponse | null;
+  taskLoadFailed: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -159,7 +160,10 @@ watchEffect(() => {
               ></span>
               <span>{{ t('demo.runtime.http.requestLine') }}</span>
             </div>
-            <div v-if="taskResponse" class="grid gap-[12px] overflow-x-auto">
+            <p v-else-if="taskLoadFailed" role="alert" class="text-sm">
+              {{ t('demo.runtime.http.error') }}
+            </p>
+            <div v-else-if="taskResponse" class="grid gap-[12px] overflow-x-auto">
               <div class="flex items-center gap-[10px]">
                 <span
                   class="bg-success-0 text-success-6 rounded-sm px-[8px] py-[3px] text-xs font-extrabold"

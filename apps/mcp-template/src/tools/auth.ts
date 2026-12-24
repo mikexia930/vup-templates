@@ -1,6 +1,6 @@
 // 认证相关工具
-import { defineTool } from '../framework';
-import type { ToolContext, ToolDefinition } from '../framework';
+import { defineTool } from '../framework/index.js';
+import type { ToolContext, ToolDefinition } from '../framework/index.js';
 
 /**
  * 获取用户资料（需要登录）

@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync } from 'node:fs';
-import { build } from 'esbuild';
+import { build, context } from 'esbuild';
 
 const config = {
   entryPoints: ['src/index.ts'],
@@ -29,11 +29,11 @@ const devConfig = {
   ...config,
   minify: false,
   sourcemap: true,
-  watch: process.argv.includes('--watch'),
 };
 
 async function buildCLI() {
   const isDev = process.argv.includes('--dev');
+  const watch = process.argv.includes('--watch');
   process.env.NODE_ENV = isDev ? 'development' : 'production';
 
   const currentConfig = isDev ? devConfig : config;
@@ -47,13 +47,10 @@ async function buildCLI() {
     mkdirSync('./.output', { recursive: true });
 
     // 构建主文件
-    if (currentConfig.watch) {
+    if (watch) {
+      const ctx = await context(currentConfig);
+      await ctx.watch();
       console.log('👀 Watching for changes...');
-      const context = await build({
-        ...currentConfig,
-        write: false,
-      });
-      await context.watch();
     } else {
       await build(currentConfig);
       console.log('✅ Main bundle built successfully');
@@ -69,7 +66,7 @@ async function buildCLI() {
       console.log('✅ Locales copied successfully');
     }
 
-    if (!currentConfig.watch) {
+    if (!watch) {
       console.log('🎉 Build completed successfully!');
     }
   } catch (error) {

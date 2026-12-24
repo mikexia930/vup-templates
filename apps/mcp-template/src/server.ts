@@ -1,6 +1,6 @@
-import { createMcpServer, createToolRegistry } from './framework';
-import { TOOLS } from './tools';
-import type { ToolDefinition } from './framework';
+import { createMcpServer, createToolRegistry } from './framework/index.js';
+import { TOOLS } from './tools/index.js';
+import type { ToolDefinition } from './framework/index.js';
 
 // 创建工具注册表并注册所有工具
 const registry = createToolRegistry();

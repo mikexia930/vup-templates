@@ -1,7 +1,7 @@
 // 示例工具 - 文档搜索（从 CSV 读取数据）
 // 这是一个完整的示例，展示如何实现一个实用的工具
-import { defineTool } from '../framework';
-import type { ToolContext, ToolDefinition } from '../framework';
+import { defineTool } from '../framework/index.js';
+import type { ToolContext, ToolDefinition } from '../framework/index.js';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';

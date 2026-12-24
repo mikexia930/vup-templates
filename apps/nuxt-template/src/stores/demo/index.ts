@@ -17,6 +17,7 @@ export const useDemoRuntimeStore = defineStore('demo-runtime', () => {
   const demoLanguage = ref<DemoLanguage>('en-US');
   const isRequesting = ref(false);
   const taskResponse = ref<DemoTaskResponse | null>(null);
+  const taskLoadFailed = ref(false);
 
   function setActiveTab(tab: DemoRuntimeTab) {
     activeTab.value = tab;
@@ -39,6 +40,8 @@ export const useDemoRuntimeStore = defineStore('demo-runtime', () => {
   async function loadTasks() {
     const startedAt = performance.now();
     isRequesting.value = true;
+    taskLoadFailed.value = false;
+    taskResponse.value = null;
 
     try {
       const items = await listDemoTasks();
@@ -47,6 +50,8 @@ export const useDemoRuntimeStore = defineStore('demo-runtime', () => {
         items: items.slice(0, 3),
         status: '200 OK',
       };
+    } catch {
+      taskLoadFailed.value = true;
     } finally {
       isRequesting.value = false;
     }
@@ -63,6 +68,7 @@ export const useDemoRuntimeStore = defineStore('demo-runtime', () => {
     setActiveTab,
     setLanguage,
     taskResponse,
+    taskLoadFailed,
     updateCounter,
   };
 });

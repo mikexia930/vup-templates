@@ -25,8 +25,8 @@ pnpm install
 
 ```typescript
 // src/tools/my-tool.ts
-import { defineTool } from '../framework';
-import type { ToolContext } from '../framework';
+import { defineTool } from '../framework/index.js';
+import type { ToolContext } from '../framework/index.js';
 
 export const my_tool = defineTool({
   name: 'my_tool',
@@ -52,7 +52,7 @@ export const my_tool = defineTool({
 在 `src/tools/index.ts` 中导出：
 
 ```typescript
-import { my_tool } from './my-tool';
+import { my_tool } from './my-tool.js';
 
 export const TOOLS = [my_tool];
 ```
@@ -66,6 +66,10 @@ pnpm dev
 # HTTP 模式（远程）
 pnpm dev:remote
 ```
+
+运行 `pnpm test`
+会先构建，再通过本地 stdio 客户端列出工具并调用公开示例。替换示例工具时，同步更新
+`test/stdio.test.mjs`。
 
 ## 📖 框架 API
 
@@ -91,7 +95,7 @@ defineTool({
 手动包装工具处理器，自动检查认证。
 
 ```typescript
-import { requireAuth } from '../framework';
+import { requireAuth } from '../framework/index.js';
 
 const handler = requireAuth(async (args, context) => {
   // 这里已确保 context.userId 存在
@@ -103,7 +107,7 @@ const handler = requireAuth(async (args, context) => {
 设置认证配置。
 
 ```typescript
-import { setAuthConfig } from '../framework';
+import { setAuthConfig } from '../framework/index.js';
 
 setAuthConfig({
   loginUrl: 'http://localhost:9316/login.html',
@@ -116,8 +120,8 @@ setAuthConfig({
 创建 MCP 服务器。
 
 ```typescript
-import { createMcpServer, createToolRegistry } from './framework';
-import { TOOLS } from './tools';
+import { createMcpServer, createToolRegistry } from './framework/index.js';
+import { TOOLS } from './tools/index.js';
 
 const registry = createToolRegistry();
 TOOLS.forEach((tool) => registry.register(tool));
@@ -281,7 +285,7 @@ export const my_tool = defineTool({
 使用 `requireAuth()` 包装处理器：
 
 ```typescript
-import { requireAuth } from '../framework';
+import { requireAuth } from '../framework/index.js';
 
 const handler = requireAuth(async (args, context) => {
   // 认证已通过
