@@ -9,7 +9,7 @@
 ## 模板定位
 
 - **主语是 Vue SPA 工程结构**，用于后台、Dashboard、企业应用。
-- **请求层按三层分离**：共享能力、应用适配、模块接口。
+- **请求按职责组织**：应用处理通用请求，模块定义业务接口，共享包按需接入。
 - **业务代码按模块聚合**：页面、组件、store、api、types、locales 就近放在模块目录。
 - **demo 保持轻量但不偷懒**：样式和交互简化，目录和功能划分遵守模板最佳实践。
 
@@ -20,13 +20,15 @@ pnpm install
 pnpm dev
 ```
 
-默认访问：`http://localhost:9301`
+默认访问 `http://localhost:9301`。初始语言在 `src/locales/index.ts`
+设置为中文，切换语言后页面和后续请求同步更新。
 
 ## 常用命令
 
 ```bash
 pnpm build
 pnpm type-check
+pnpm test
 pnpm lint
 pnpm lint:fix
 pnpm format
@@ -58,9 +60,13 @@ src/
 
 ## 请求层约定
 
-当前模板默认使用自包含的 `src/api/request.ts` 做最小请求适配：
+`src/api/request.ts`
+基于原生 fetch，默认请求当前站点并解析 JSON。需要接口前缀时，在应用的
+`.env.local` 中设置 `VITE_API_BASE_URL=/api`，此时 `request.get('/tasks')` 请求
+`/api/tasks`。未设置新变量时仍读取旧的 `VITE_API_BASE`。
 
-- token、语言、401 行为放应用层
+- `Accept-Language` 默认跟随当前界面语言，调用方可以覆盖。
+- HTTP 错误保留 `error.status`。模板不读写登录凭证，鉴权和 401 处理由项目决定。
 - 业务接口函数放 `src/modules/<name>/api`
 - 接口请求 / 响应类型跟 `api` 走，例如 `src/modules/<name>/api/types.ts`
 - `src/modules/<name>/types` 只放模块内多处共享、且不只属于接口契约的领域类型

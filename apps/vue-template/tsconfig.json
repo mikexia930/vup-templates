@@ -3,6 +3,7 @@
   "compilerOptions": {
     "outDir": "./.output",
     "baseUrl": ".",
+    "types": ["vite/client"],
     "paths": {
       "@/*": ["./src/*"],
       "@_shared/*": ["../../_shared/*"]

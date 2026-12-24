@@ -5,7 +5,7 @@ import zhCN from './zh-CN';
 
 export default createI18n({
   legacy: false,
-  locale: 'en-US',
+  locale: 'zh-CN',
   fallbackLocale: 'en-US',
   allowComposition: true,
   globalInjection: true,

@@ -9,12 +9,7 @@ import DemoStructure from '../components/DemoStructure.vue';
 import DemoToast from '../components/DemoToast.vue';
 import { useDemoRuntimeStore } from '../stores/useDemoRuntimeStore';
 
-const { locale } = useI18n();
 const demoRuntimeStore = useDemoRuntimeStore();
-
-onMounted(() => {
-  locale.value = demoRuntimeStore.demoLanguage;
-});
 </script>
 
 <template>
@@ -32,13 +27,11 @@ onMounted(() => {
         :active-tab="demoRuntimeStore.activeTab"
         :counter="demoRuntimeStore.counter"
         :counter-history="demoRuntimeStore.counterHistory"
-        :demo-language="demoRuntimeStore.demoLanguage"
         :is-requesting="demoRuntimeStore.isRequesting"
         :task-response="demoRuntimeStore.taskResponse"
         @load-tasks="demoRuntimeStore.loadTasks"
         @reset-counter="demoRuntimeStore.resetCounter"
         @set-active-tab="demoRuntimeStore.setActiveTab"
-        @set-language="demoRuntimeStore.setLanguage"
         @update-counter="demoRuntimeStore.updateCounter"
       />
     </main>

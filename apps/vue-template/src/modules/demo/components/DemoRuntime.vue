@@ -7,7 +7,6 @@ const props = defineProps<{
   activeTab: RuntimeTab;
   counter: number;
   counterHistory: string[];
-  demoLanguage: DemoLanguage;
   isRequesting: boolean;
   taskResponse: DemoTaskResponse | null;
 }>();
@@ -16,7 +15,6 @@ const emit = defineEmits<{
   loadTasks: [];
   resetCounter: [];
   setActiveTab: [tab: RuntimeTab];
-  setLanguage: [language: DemoLanguage];
   updateCounter: [delta: number];
 }>();
 
@@ -42,16 +40,11 @@ function getTabClass(tab: RuntimeTab) {
 function getLanguageButtonClass(language: DemoLanguage) {
   const baseClass = 'cursor-pointer rounded-sm border-0 px-[16px] py-[7px] text-sm font-bold';
 
-  if (props.demoLanguage === language) {
+  if (locale.value === language) {
     return `${baseClass} bg-primary-5 text-white`;
   }
 
   return `${baseClass} bg-transparent text-neutral-6 hover:text-neutral-9`;
-}
-
-function switchLanguage(language: DemoLanguage) {
-  locale.value = language;
-  emit('setLanguage', language);
 }
 
 const historyText = computed(
@@ -89,14 +82,14 @@ const historyText = computed(
               <button
                 type="button"
                 :class="getLanguageButtonClass('zh-CN')"
-                @click="switchLanguage('zh-CN')"
+                @click="locale = 'zh-CN'"
               >
                 中文
               </button>
               <button
                 type="button"
                 :class="getLanguageButtonClass('en-US')"
-                @click="switchLanguage('en-US')"
+                @click="locale = 'en-US'"
               >
                 English
               </button>
