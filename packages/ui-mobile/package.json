@@ -6,6 +6,12 @@
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./components": "./src/components.ts",
+    "./core": "./src/core.ts",
+    "./package.json": "./package.json"
+  },
   "scripts": {
     "build": "tsc --noEmit",
     "type-check": "tsc --noEmit",
@@ -18,7 +24,6 @@
     "vue": "^3.0.0"
   },
   "dependencies": {
-    "@ionic/vue": "^8.7.7",
-    "ionicons": "^7.4.0"
+    "@ionic/vue": "^8.7.7"
   }
 }

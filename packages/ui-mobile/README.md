@@ -1,22 +1,28 @@
 # @vup/ui-mobile
 
-基于 Ionic Vue 的移动端 UI 封装层，统一导出 `VM*` 前缀组件与方法型 API，默认用于
-`capacitor-template`。默认包含：
+基于 Ionic Vue 的可选移动端 UI 包。应用需要时通过 `workspace:*` 接入。
 
 - Ionic 基础样式与 `IonicVue` 插件注册（`app.use(VMUI)`）
 - `VM*` 组件别名导出（薄封装，映射自 `Ion*`）
 - `VMToast` / `VMAlert` / `VMLoading` 等方法型 API
 
-## 包定位
+## 按需使用
 
-- **主语是移动端 UI 封装**，与 `@vup/ui`（Element
-  Plus 桌面端）分工不同，业务层优先使用 `VM*`。
-- **路由必须与 Ionic Router 对齐**：使用 `VMRouterOutlet` 时需用
-  `@ionic/vue-router` 创建路由实例。
-- **优先薄封装**：不把业务逻辑耦合进 UI 包；缺失组件可先业务层受控直用
-  `Ion*`，再按需补导出。
+```ts
+import { IonicVue } from '@vup/ui-mobile/core';
+import { VMButton } from '@vup/ui-mobile/components';
 
-## 在应用中注册
+app.use(IonicVue);
+```
+
+`/core` 引入 Ionic 核心 CSS，也提供 `VMToast`、`VMAlert` 和 `VMLoading`。
+`/components`
+只导出组件，页面按需导入。额外的排版、布局和工具样式由应用选择。若应用直接从
+`@ionic/vue` 导入其他样式，请在应用中声明该依赖。
+
+## 兼容已有项目的全局注册
+
+根入口保留全局组件注册和原有的 Ionic 样式。
 
 ```ts
 import { createApp } from 'vue';
@@ -43,7 +49,9 @@ pnpm format:check
 ```txt
 packages/ui-mobile/
 ├── src/
-│   └── index.ts                  # 样式引入、组件别名、方法型 API、install
+│   ├── components.ts             # 导出与全局注册共用的 VM 组件别名
+│   ├── core.ts                   # Ionic 初始化、核心样式和方法型 API
+│   └── index.ts                  # 全局注册与兼容样式
 ├── package.json
 └── README.md
 ```

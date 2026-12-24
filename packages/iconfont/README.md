@@ -7,7 +7,8 @@ Iconfont 官网：https://www.iconfont.cn/
 ## 安装
 
 ```bash
-pnpm add @vup/iconfont
+vup package add iconfont  # 选择 @vup/iconfont
+pnpm --filter web add "@vup/iconfont@workspace:*"  # web 为使用方示例
 ```
 
 ## 使用方式

@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ref, toRaw, computed, reactive } from 'vue';
+import { ref, computed, watch, shallowRef } from 'vue';
 import { EFileType } from './types';
 import type { IFileSelectItem, VFileProps } from './types';
 import type { UploadProps, UploadRawFile, UploadRequestOptions } from 'element-plus';
 import { ElMessage } from 'element-plus';
 import { Document, VideoPlay, Search } from '@element-plus/icons-vue';
 import {
+  VImage,
   VInput,
   VPagination,
   VButton,
@@ -14,7 +15,7 @@ import {
   VIcon,
   VEmpty,
   VUpload,
-} from '../index';
+} from '../components';
 
 const props = withDefaults(defineProps<VFileProps>(), {
   limit: 1,
@@ -22,21 +23,20 @@ const props = withDefaults(defineProps<VFileProps>(), {
 
 const emit = defineEmits(['upload', 'select', 'deselect', 'delete', 'pageChange']);
 
-const curSelectIds = computed(() => {
-  return props.selected.map((item) => item.id);
-});
-
-const curSelected = computed({
-  get: () => {
-    return props.selected.filter((item) => curSelectIds.value.includes(item.id));
+// 弹窗确认前保留选择草稿，避免直接修改父级传入的数组。
+const selection = shallowRef<IFileSelectItem[]>([]);
+watch(
+  () => [props.selected, props.limit] as const,
+  () => {
+    selection.value = props.selected.slice(0, Math.max(0, props.limit));
   },
-  set: (value: IFileSelectItem[]) => {
-    emit('select', value);
-  },
-});
+  { immediate: true, deep: true }
+);
 
-const searchData = reactive({
-  keyword: '',
+const keyword = ref('');
+const visibleFiles = computed(() => {
+  const query = keyword.value.trim().toLowerCase();
+  return props.list.filter((item) => item.originalName.toLowerCase().includes(query));
 });
 
 const uploadRef = ref();
@@ -50,25 +50,14 @@ const handleUpload = async (options: UploadRequestOptions) => {
 };
 
 const handleSelect = (item: IFileSelectItem) => {
-  if (curSelectIds.value.includes(item.id)) {
+  if (selection.value.some((file) => file.id === item.id)) {
+    selection.value = selection.value.filter((file) => file.id !== item.id);
     emit('deselect', item);
-  } else {
-    const newSelectItem: IFileSelectItem = {
-      id: item.id,
-      path: item.path,
-      name: item.name,
-      originalName: item.originalName,
-      size: item.size,
-      uploadType: item.uploadType,
-      suffix: item.suffix,
-    };
-    if (props.selected.length < props.limit) {
-      curSelected.value.push(newSelectItem);
-    } else {
-      curSelected.value.shift();
-      curSelected.value.push(newSelectItem);
-    }
+    return;
   }
+  if (props.limit <= 0) return;
+  selection.value = [...selection.value, item].slice(-props.limit);
+  emit('select', [...selection.value]);
 };
 
 const handleCopy = (item: IFileSelectItem) => {
@@ -87,20 +76,19 @@ const handleDelete = async (item: IFileSelectItem) => {
 };
 
 const handlePageChange = (page: number) => {
+  keyword.value = '';
   emit('pageChange', page);
 };
 
 defineExpose({
-  selected: () => {
-    return toRaw(curSelected.value);
-  },
+  selected: () => [...selection.value],
 });
 </script>
 
 <template>
   <div class="flex flex-col gap-4">
     <div class="flex items-center gap-2">
-      <VInput v-model="searchData.keyword" placeholder="搜索文件">
+      <VInput v-model="keyword" placeholder="搜索本页文件">
         <template #prefix>
           <VIcon>
             <Search />
@@ -122,15 +110,15 @@ defineExpose({
         </template>
       </VUpload>
     </div>
-    <div class="flex items-center justify-center" v-if="list.length === 0">
+    <div class="flex items-center justify-center" v-if="visibleFiles.length === 0">
       <VEmpty :image-size="200" />
     </div>
     <div v-else class="grid grid-cols-4 gap-4">
       <div
         class="flex flex-col items-center justify-center rounded-md border border-gray-200"
-        v-for="item in list"
+        v-for="item in visibleFiles"
         :key="item.id"
-        :class="{ selected: curSelectIds.includes(item.id) }"
+        :class="{ selected: selection.some((file) => file.id === item.id) }"
       >
         <div
           class="flex w-full cursor-pointer flex-col items-center justify-center"

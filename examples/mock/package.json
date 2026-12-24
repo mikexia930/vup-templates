@@ -9,15 +9,18 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "vue-tsc --noEmit && vite build",
     "lint": "eslint src/ --ext .vue,.ts,.js",
     "lint:fix": "eslint src/ --ext .vue,.ts,.js --fix",
     "format": "prettier --write \"src/**/*.{js,ts,vue,json,css,scss}\"",
-    "format:check": "prettier --check \"src/**/*.{js,ts,vue,json,css,scss}\""
+    "format:check": "prettier --check \"src/**/*.{js,ts,vue,json,css,scss}\"",
+    "type-check": "vue-tsc --noEmit"
   },
   "dependencies": {
-    "@vup/mock": "workspace:*",
     "vue": "catalog:",
     "vue-router": "catalog:"
+  },
+  "devDependencies": {
+    "msw": "^2.11.6"
   }
 }

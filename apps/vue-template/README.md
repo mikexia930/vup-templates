@@ -65,20 +65,11 @@ src/
 - `src/modules/<name>/types` 只放模块内多处共享、且不只属于接口契约的领域类型
 - 不在基础请求文件里堆业务细节
 
-### 请求取消（推荐场景）
+### 请求取消
 
-对于搜索联想、筛选快速切换、分页连续点击这类“只关心最后一次结果”的查询接口，建议启用取消能力：
-
-```ts
-request.get('/api/template-demo/tasks', {
-  mode: 'takeLatest',
-  cancelKey: 'demo:task-list:load',
-  cancelScope: 'demo:task-list',
-});
-```
-
-- 页面离开时可按作用域取消：`request.cancelAll('demo:task-list')`
-- 主动取消默认静默处理，不会被当作全局异常提示
+内置 fetch 适配可传 `AbortController` 的 `signal`。项目若已接入
+[可选的 @vup/http](../../packages/http/README.md)，搜索等场景可显式设置
+`mode: 'takeLatest'` 和固定 `cancelKey`，其他请求默认并行。
 
 ## UI 约定
 
@@ -98,9 +89,9 @@ request.get('/api/template-demo/tasks', {
 
 专项能力示例已拆到根目录 `examples/`：
 
-- `vup example mock`：MSW mock 接入示例（`examples/mock`）
-- `vup example pwa`：PWA 接入示例（`examples/pwa`）
-- `vup example qiankun`：qiankun 子应用接入示例（`examples/qiankun`）
+- `vup example add mock`：MSW mock 接入示例（`examples/mock`）
+- `vup example add pwa`：PWA 接入示例（`examples/pwa`）
+- `vup example add qiankun`：qiankun 子应用接入示例（`examples/qiankun`）
 
 ## 文档地址
 

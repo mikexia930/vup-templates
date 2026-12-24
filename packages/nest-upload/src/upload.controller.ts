@@ -11,8 +11,10 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 
-import type { UploadService } from './upload.service';
-import type { UploadListQueryDto, UploadSceneQueryDto } from './dto/query.dto';
+/* eslint-disable ts/consistent-type-imports -- Nest 注入和参数校验需要这三个类的运行时元数据。 */
+import { UploadService } from './upload.service';
+import { UploadListQueryDto, UploadSceneQueryDto } from './dto/query.dto';
+/* eslint-enable ts/consistent-type-imports */
 import type { UploadFile } from './types/upload.types';
 
 @Controller('upload')

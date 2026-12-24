@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { VButton, VMenu, VMenuItem } from '@vup/ui/components';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
@@ -24,11 +25,8 @@ const handleSelect = (key: string) => {
     <div class="flex gap-4">
       <div style="width: 200px">
         <VMenu @select="handleSelect">
-          <VSubMenu index="custom">
-            <template #title>自定义组件</template>
-            <VMenuItem index="richeditor">RichEditor</VMenuItem>
-            <VMenuItem index="fileManager">FileManager</VMenuItem>
-          </VSubMenu>
+          <VMenuItem index="richeditor">RichEditor</VMenuItem>
+          <VMenuItem index="fileManager">FileManager</VMenuItem>
         </VMenu>
       </div>
       <div class="box-border flex-1 p-4">

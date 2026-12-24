@@ -110,8 +110,10 @@ import '@_shared/assets/styles/tailwind.scss';
 命令参数是目录名。以 HTTP 包为例，运行 `vup package add http`，再选择
 `@vup/http`。在实际使用它的应用中添加 `"@vup/http": "workspace:*"`。
 
-如需示例，运行 `vup example add mock`
-并选择相应模板。先添加示例依赖的共享包，再从根目录执行 `pnpm install`。
+应用默认不依赖 `packages/` 中的功能包。`vup package add`
+将包源码放入工作区，使用方需声明 `workspace:*`
+依赖，并按包文档完成插件注册或配置。示例按自身依赖安装，`vup example add mock`
+可直接使用 MSW，不需要共享包。
 
 ## 📦 功能包概览
 
@@ -127,7 +129,6 @@ import '@_shared/assets/styles/tailwind.scss';
 | **@vup/nest-upload** | NestJS + TypeORM     | 文件上传模块（可复用）     | [查看文档](./packages/nest-upload/README.md) |
 | **@vup/pwa**         | PWA + TypeScript     | PWA 配置预设与运行时接入层 | [查看文档](./packages/pwa/README.md)         |
 | **@vup/http**        | Axios + TypeScript   | 统一请求层、拦截器与解包   | [查看文档](./packages/http/README.md)        |
-| **@vup/mock**        | MSW + TypeScript     | 开发期接口模拟、联调前验证 | [查看文档](./packages/mock/README.md)        |
 
 ## 🧪 示例工程
 
@@ -141,7 +142,7 @@ import '@_shared/assets/styles/tailwind.scss';
 
 | 命令                      | 示例目录             | 说明                   | 文档                                     |
 | ------------------------- | -------------------- | ---------------------- | ---------------------------------------- |
-| `vup example add mock`    | **examples/mock**    | `@vup/mock` 接入示例   | [查看文档](./examples/mock/README.md)    |
+| `vup example add mock`    | **examples/mock**    | MSW 接入示例           | [查看文档](./examples/mock/README.md)    |
 | `vup example add pwa`     | **examples/pwa**     | `@vup/pwa` 接入示例    | [查看文档](./examples/pwa/README.md)     |
 | `vup example add qiankun` | **examples/qiankun** | qiankun 子应用接入示例 | [查看文档](./examples/qiankun/README.md) |
 | `vup example add ui`      | **examples/ui**      | UI 使用示例            | [查看文档](./examples/ui/README.md)      |
@@ -173,27 +174,13 @@ vup package add http  # 选择 @vup/http
 - [vue-template 自包含请求适配](./apps/vue-template/src/api/request.ts)
 - [@vup/http 共享请求层（可选）](./packages/http/README.md)
 
-## 🧪 Mock / 内置示例接口约定
+## 🧪 Mock / 内置示例接口
 
-模板默认**不内置 MSW mock**。Demo 数据通过各模板最自然的方式提供：
+应用默认不启用 MSW。Nuxt 通过 `src/server/api/`
+提供示例接口，Vue、Electron 和 Capacitor 的演示数据由各自的 Demo 模块提供。
 
-- Nuxt：内置 Nitro server route（如
-  `server/api/template-demo/*`），无需额外依赖即可联调。
-- 其它 Web 模板：demo 接口直接走应用请求层，指向 `VITE_API_BASE` 配置的后端。
-
-需要开发期接口模拟（拦截真实路径、模拟慢请求/错误分支）时，再按需接入可选能力包
-`@vup/mock`（MSW）：
-
-```bash
-vup package add mock  # 选择 @vup/mock
-```
-
-约定：
-
-- 真实请求路径保持不变（例如 `/api/template-demo/*`），接入 mock 不改业务代码。
-- 业务接口函数不内嵌 `wait + 本地数组`，统一走请求层。
-- 若只是演示接入方式，优先放到 `examples/`（见
-  `vup example add mock`），不要把 mock 默认塞进正式模板。
+需要模拟真实请求时，运行 `vup example add mock`，参考
+[MSW 示例](./examples/mock/README.md)。将处理函数放在使用方项目内，仅在开发环境启动拦截。
 
 ## 🧭 Nuxt 模块化例外（重要）
 
@@ -321,7 +308,7 @@ VITE_APP_DESCRIPTION=应用描述
 VITE_API_BASE_URL=https://api.example.com
 
 # 功能开关
-# 仅在接入 @vup/mock 的项目中使用
+# 仅适用于采用 MSW 示例启动方式的项目
 VITE_ENABLE_MOCK=true
 VITE_ENABLE_DEVTOOLS=true
 VITE_ENABLE_ANALYTICS=false

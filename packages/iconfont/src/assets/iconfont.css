@@ -1,12 +1,13 @@
 @font-face {
-  font-family: "iconfont"; /* Project id 5051222 */
-  src: url('iconfont.woff2?t=1768530978715') format('woff2'),
-       url('iconfont.woff?t=1768530978715') format('woff'),
-       url('iconfont.ttf?t=1768530978715') format('truetype');
+  font-family: 'iconfont'; /* Project id 5051222 */
+  src:
+    url('iconfont.woff2?t=1768530978715') format('woff2'),
+    url('iconfont.woff?t=1768530978715') format('woff'),
+    url('iconfont.ttf?t=1768530978715') format('truetype');
 }
 
 .iconfont {
-  font-family: "iconfont" !important;
+  font-family: 'iconfont' !important;
   font-size: 16px;
   font-style: normal;
   -webkit-font-smoothing: antialiased;
@@ -14,6 +15,5 @@
 }
 
 .icon-shuidi:before {
-  content: "\e62f";
+  content: '\e62f';
 }
-

@@ -8,6 +8,7 @@ WangEditor 官网：https://www.wangeditor.com/
 
 ```bash
 vup package add richeditor  # 选择 @vup/richeditor
+pnpm --filter web add "@vup/richeditor@workspace:*"  # web 为使用方示例
 ```
 
 ## 使用方式

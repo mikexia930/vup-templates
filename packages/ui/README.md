@@ -1,43 +1,46 @@
 # @vup/ui
 
-UI 组件库，默认基于 Element
-Plus 的部分组件封装，提供常用业务组件与方法型 API。如果你希望替换为其它组件库，可按需替换对应实现。
+基于 Element Plus 的桌面端组件库，适用于 Vue 3.5 及以上的 Vue 3 项目。
 
-`@vup/ui` 的定位是 Element Plus 的 V 前缀适配层：业务应用统一使用 `V*`
-组件，避免直接和 `El*` 耦合。除自定义业务组件外，组件 props / events /
-slots 默认遵循 Element Plus 官方文档。
+`V*` 是 Element Plus 的组件别名，属性、事件和插槽沿用上游约定。
 
 ## 安装
 
 ```bash
-pnpm add @vup/ui
-```
-
-默认已内置 Element Plus 相关依赖，业务应用通常不需要再单独安装 `element-plus` 与
-`@element-plus/icons-vue`。
-
-## 全局注册
-
-```ts
-import { createApp } from 'vue';
-import App from './App.vue';
-import VUI from '@vup/ui';
-
-const app = createApp(App);
-app.use(VUI);
-app.mount('#app');
+vup package add ui  # 选择 @vup/ui
+pnpm --filter web add "@vup/ui@workspace:*"  # web 为使用方示例
 ```
 
 ## 按需使用
 
 ```vue
 <script setup lang="ts">
-import { VButton } from '@vup/ui';
+import { VButton } from '@vup/ui/components';
 </script>
 
 <template>
   <VButton type="primary">Primary</VButton>
 </template>
+```
+
+`@vup/ui/components`
+仅导出组件，不注册插件或引入样式。应用可以选择以下方式之一。
+
+- 使用完整样式时，在应用入口导入一次 `import '@vup/ui/styles'`。它加载 Element
+  Plus 全量 CSS 和工作区 `_shared` 主题。
+- 已有按需样式方案时，沿用应用配置。若直接导入
+  `element-plus/es/components/button/style/css` 等上游样式，应用需自行声明
+  `element-plus` 依赖。
+
+## 兼容已有项目的全局注册
+
+根入口 `@vup/ui` 仍加载完整样式，`app.use(VUI)`
+会注册所有别名和文件管理组件。仅从根入口具名导入也会加载全量 CSS。
+
+```ts
+import VUI from '@vup/ui';
+
+app.use(VUI);
 ```
 
 ## 方法型 API
@@ -157,22 +160,26 @@ VNotification({ title: '提示', message: '内容' });
 | `VSpace`     | `ElSpace`     |
 | `VDivider`   | `ElDivider`   |
 
-### 自定义业务组件
-
-| 组件         | 说明                       |
-| ------------ | -------------------------- |
-| `VFileList`  | 文件列表、上传、选择与分页 |
-| `VFileModal` | 基于弹窗的文件选择器       |
-
-同时导出文件类型：
+### 可选文件管理
 
 ```ts
-import type { IFileSelectItem, VFileProps } from '@vup/ui';
-import { EFileType, FileTypeSuffixes } from '@vup/ui';
+import {
+  VFileList,
+  VFileModal,
+  EFileType,
+  FileTypeSuffixes,
+} from '@vup/ui/file-manager';
+import type { IFileSelectItem, VFileProps } from '@vup/ui/file-manager';
 ```
 
-## 注意事项
+组件使用项目的 Tailwind 布局和 Element Plus 样式。旧的根入口导出仍可用。
 
-- 组件全局注册使用文件名作为组件名（如 `VButton`、`VModal`）。
-- 模板中建议统一使用 `V*` 组件，避免和 `El*` 混用，保持 UI 层抽象一致。
-- Element Plus 官方文档：https://element-plus.org/ ，具体用法请参考官方文档。
+- `VFileList` 在本页按原文件名搜索。点击选择触发 `select`
+  并传出选择列表，再次点击触发 `deselect` 并传出移除的文件。超过 `limit`
+  时替换最早选择的文件。
+- `VFileModal` 确认时通过 `selected`
+  返回结果。只在确认后写回父级选择，可让取消操作丢弃草稿。
+- 上传、删除、翻页由调用方处理。参考
+  [本地文件示例](../../examples/ui/src/views/ui/fileManager/Index.vue)。
+
+组件别名集中在 `src/components.ts`。全局注册共用这份清单，方法型 API 单独导出。

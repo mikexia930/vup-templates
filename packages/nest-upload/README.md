@@ -16,7 +16,10 @@
 }
 ```
 
-然后在仓库根目录执行 `pnpm install`。
+在仓库根目录执行 `pnpm install`。宿主应用负责提供 TypeORM 的 `DataSource`
+并注册上传实体。使用 `TypeOrmModule.forRoot` 的应用自行声明
+`@nestjs/typeorm`。本包通过 Nest 的 `FileInterceptor` 接收文件，复用
+`@nestjs/platform-express` 提供的 Multer。
 
 在业务模块中引入：
 

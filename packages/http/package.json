@@ -8,6 +8,7 @@
   "types": "./src/index.ts",
   "scripts": {
     "build": "tsc --noEmit",
+    "test": "node --import tsx --test test/client.test.mjs",
     "type-check": "tsc --noEmit",
     "lint": "eslint src/ --ext .ts,.js",
     "lint:fix": "eslint src/ --ext .ts,.js --fix",

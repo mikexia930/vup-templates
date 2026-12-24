@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { VButton } from '@vup/ui/components';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();

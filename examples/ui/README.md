@@ -1,25 +1,17 @@
-# UI Example
+# UI 示例
 
-`examples/ui` 是一个只演示 `@vup/ui`、`@vup/richeditor`、`@vup/iconfont`
-的最小示例工程。
+通过 `vup example add ui` 获取示例。工作区需要先添加
+`@vup/ui`、`@vup/richeditor` 和 `@vup/iconfont`。在根目录执行
+`pnpm install`，然后进入示例目录运行 `pnpm dev`，访问 `http://localhost:9399`。
 
-可通过 `vup example ui` 获取或查看该参考示例。
+- 入口单独加载 `@vup/ui/styles`，页面从 `@vup/ui/components` 导入用到的组件。
+- `/iconfont` 展示图标。`/ui/richeditor` 展示富文本编辑器。
+- `/ui/fileManager` 从 `@vup/ui/file-manager`
+  引入文件选择器。本地文件仅用于浏览器演示，刷新即重置。
 
-## 说明
+## 文件选择验收
 
-- `@vup/ui`
-- `@vup/richeditor`
-- `@vup/iconfont`
-
-## 启动
-
-```bash
-pnpm --filter example-ui dev
-```
-
-默认端口：`9399`
-
-## 定位
-
-- 该项目只用于展示与验证共享 UI 包能力，不作为正式模板分发。
-- 具体组件用法请参考对应 package 的 README。
+1. 选择一个文件，再次点击应取消选择。连续选择两个文件，只保留最后一个。
+2. 搜索本页文件并翻页。搜索词应清空，已选文件应保留。
+3. 确认后重新打开弹窗，改选再取消，页面应保留上次确认的结果。
+4. 上传一个文本文件，再删除它。列表和分页应随之更新。

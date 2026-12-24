@@ -95,12 +95,6 @@
       "description": "IconFont Components",
       "path": "packages/iconfont"
     },
-    "@vup/mock": {
-      "name": "@vup/mock",
-      "version": "1.0.0",
-      "description": "Shared MSW handlers and bootstrap utilities for vup templates",
-      "path": "packages/mock"
-    },
     "@vup/nest-upload": {
       "name": "@vup/nest-upload",
       "version": "1.0.0",

@@ -12,6 +12,9 @@ Capacitor 等模板。
 
 ## 快速接入
 
+运行 `vup package add http` 并选择 `@vup/http`，再为实际使用方声明依赖，例如
+`pnpm --filter web add "@vup/http@workspace:*"`。认证和跳转逻辑按项目需要配置。
+
 ```ts
 import { createHttpClient } from '@vup/http';
 
@@ -36,63 +39,27 @@ const request = createHttpClient({
 export default request;
 ```
 
-## 请求取消（Cancel）
+## 请求取消
 
-`@vup/http` 支持两类取消能力：
-
-- 单条取消：`request.cancel('your-key')`
-- 批量取消：`request.cancelAll()` 或 `request.cancelAll('scope-name')`
-- 取消判断：`request.isCanceled(error)`
-
-### 配置项（传给每个请求）
+所有方法默认并行。同一客户端内的独立页面请求相同资源，互不取消。旧项目若依赖 GET 自动取消，需要显式选择
+`takeLatest`。
 
 ```ts
 request.get('/tasks', {
+  params: { q: keyword },
   mode: 'takeLatest',
-  cancelKey: 'demo:task-list:load',
-  cancelScope: 'demo:task-list',
-  silentCancel: true,
+  cancelKey: 'tasks:search',
+  cancelScope: 'tasks',
 });
 ```
 
-- `mode`：并发策略（`parallel` | `takeLatest` | `takeFirst`）
-- `cancelKey`：请求唯一标识（推荐由业务调用方传入，语义最清晰）
-- `cancelScope`：请求作用域，用于按页面/模块批量取消
-- `silentCancel`：取消时不触发全局错误回调（默认 `true`）
-
-### key 谁来实现
-
-- **推荐：业务调用方显式传
-  `cancelKey`**，因为业务语义最清晰（如“用户列表搜索”）。
-- **HTTP 层负责兜底**：当 `mode` 为 `takeLatest` / `takeFirst` 且未传
-  `cancelKey` 时，自动按 `method + url + params` 生成 key。
-- 结论：业务定义语义，基础层提供通用机制，二者协同。
-
-### key 设计建议
-
-推荐格式：`模块:页面:动作[:参数]`，例如：
-
-- `demo:task-list:load`
-- `user:list:search:keyword`
-
-> 说明：当 `mode` 为 `takeLatest` / `takeFirst` 且未传 `cancelKey`
-> 时，内部会自动用 `method + url + params` 生成 key。
-
-### 默认模式
-
-- GET 请求默认 `takeLatest`（适合查询类场景，避免旧响应覆盖新状态）
-- 非 GET 请求默认 `parallel`（避免写操作被误取消）
-
-### 应用侧错误处理建议
-
-主动取消请求不属于异常故障，建议在应用层静默处理：
-
-```ts
-onResponseError: (error, message) => {
-  if (request.isCanceled(error)) return;
-  console.error('[request]', message);
-};
-```
+- `takeLatest` 取消同 key 的旧请求。`takeFirst`
+  在同 key 请求尚未完成时拒绝新请求。
+- 这两种策略未传 key 时按方法、地址和参数生成。搜索时使用稳定的 key，让不同关键词也能互相替换。
+- `cancel(key)` 取消该 key 的所有请求。`cancelAll(scope)`
+  只取消该作用域，省略作用域时取消全部。作用域不改变 key。
+- 被取消的请求会拒绝，可用 `request.isCanceled(error)`
+  判断。默认不触发全局错误提示，`silentCancel: false` 可开启提示。
 
 ## 返回结构约定
 
