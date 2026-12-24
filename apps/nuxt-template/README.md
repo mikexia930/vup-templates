@@ -7,8 +7,7 @@ SSG 网站、内容型应用和需要 Nuxt 文件路由约定的前端项目。
 
 - **主语是 Nuxt**：保留 `pages/`、`components/`、`stores/`、`api/`
   等 Nuxt 约定目录，不强行迁移到 `modules/`。
-- **请求层使用 ofetch**：Nuxt 模板不使用 `@vup/http`，应用侧适配在
-  `src/api/request.ts`。
+- 首屏用 `useFetch` 或 `useAsyncData` 获取数据，交互请求按需使用 `$fetch`。
 - **i18n 使用 Nuxt 模块**：语言文件使用 `zh-CN` / `en-US`，由 `@nuxtjs/i18n`
   管理本地化路由。
 - **样式优先走模板基座**：demo 使用 Tailwind CSS 和
@@ -52,9 +51,7 @@ pnpm format:check
 ```txt
 src/
 ├── api/
-│   ├── demo.ts            # demo 业务接口
-│   ├── request.ts         # ofetch 应用适配层
-│   └── types.ts           # 通用 API 响应类型
+│   └── demo.ts            # useDemoTasks 与任务接口契约
 ├── components/
 │   └── demo/              # demo 高内聚区块组件
 ├── pages/
@@ -73,36 +70,15 @@ i18n/
     └── zh-CN.json
 ```
 
-## Demo 说明
+## 首屏数据
 
-当前 `/demo` 展示：
+`src/components/demo/DemoRuntime.vue` 调用 `src/api/demo.ts` 中的
+`useDemoTasks`。SSR 和静态生成都会把任务写入页面，浏览器复用首屏数据。静态站点不会运行 Nitro 服务，更新内置任务数据后需要重新生成。
 
-- Nuxt 文件路由和单页 demo 入口
-- `@nuxtjs/i18n` 语言切换
-- Pinia 运行时状态
-- ofetch 请求适配层
-- 内置 server route 提供 `/api/template-demo/*` demo 数据
-- Nuxt modules 集成方式
-- Nuxt 目录结构和职责边界
-
-旧的 `/demo/guide` / `/demo/example`
-任务板演示已移除，避免把模板能力展示变成业务表格示例。
-
-## 请求层约定
-
-- HTTP 客户端：ofetch
-- 应用适配：`src/api/request.ts`
-- 业务接口：`src/api/<domain>.ts`
-- 通用响应类型：`src/api/types.ts`
-
-Nuxt 不使用 `@vup/http`，因为 SSR、server routes、runtime
-config 和 cookie 行为都更适合交给 Nuxt/ofetch 处理。
-
-## Demo 接口
-
-模板内置 Nuxt server route 提供 `/api/template-demo/*`
-demo 数据，因此新项目不需要额外安装 mock
-package 就能直接运行。真实项目接入后端时，保持业务接口函数位置不变，替换 baseURL 或后端实现即可。
+默认读取 `/api/template-demo/tasks`。如配置
+`NUXT_PUBLIC_API_BASE`，则从该地址下的 `/template-demo/tasks`
+读取。`code`、`message` 和 `data`
+是示例接口的约定。其他接口按各自契约处理，模板不代管登录凭证，也不在 401 时跳转。
 
 ## 国际化
 
@@ -112,19 +88,15 @@ package 就能直接运行。真实项目接入后端时，保持业务接口函
 
 ## 验收建议
 
-```bash
-pnpm type-check
-pnpm lint
-pnpm format:check
-pnpm build
-```
+`pnpm test`
+用内置示例数据生成静态页面，检查中英文首页跳转和首屏任务内容。测试使用默认的空
+`NUXT_PUBLIC_API_BASE` 配置。静态生成会写入 `.output`，如需 SSR 产物，测试后运行
+`pnpm build`。
 
-重点手工检查：
-
-- `/` 是否重定向到 `/demo`
-- 中英文切换
-- Runtime 的状态计数和 mock 请求
-- 页面在桌面和窄屏下是否自适应
+- 打开 `/` 和 `/zh-CN/`，确认分别进入 `/demo` 和
+  `/zh-CN/demo`。浏览器语言偏好可能影响根路径的首次跳转。
+- 在运行示例中切换语言，确认地址、当前语言和标题同步变化。
+- 验证任务列表、空态和失败后的重试。
 
 ## 相关文档
 

@@ -23,7 +23,7 @@ const layerItems = [
         <pre
           class="bg-neutral-8 leading-lg text-primary-0 min-h-full overflow-auto rounded-xl p-[24px] font-mono text-sm"
         ><span class="font-bold text-primary-2">src/</span>
-├── <span class="font-bold text-primary-2">api/</span>              <span class="text-neutral-4">ofetch 适配与业务接口</span>
+├── <span class="font-bold text-primary-2">api/</span>              <span class="text-neutral-4">业务接口</span>
 ├── <span class="font-bold text-primary-2">components/</span>
 │   └── <span class="font-bold text-primary-2">demo/</span>         <span class="text-neutral-4">Demo 组件</span>
 ├── <span class="font-bold text-primary-2">pages/</span>

@@ -2,17 +2,9 @@
 import { useDemoRuntimeStore } from '~/stores/demo';
 
 const demoRuntimeStore = useDemoRuntimeStore();
-const { locale } = useI18n();
+const { t } = useI18n();
 
-useHead({
-  title: 'Nuxt Template Demo',
-});
-
-onMounted(() => {
-  if (locale.value === 'en-US' || locale.value === 'zh-CN') {
-    demoRuntimeStore.setLanguage(locale.value);
-  }
-});
+useHead({ title: () => t('demo.title') });
 </script>
 
 <template>
@@ -26,14 +18,8 @@ onMounted(() => {
       :active-tab="demoRuntimeStore.activeTab"
       :counter="demoRuntimeStore.counter"
       :counter-history="demoRuntimeStore.counterHistory"
-      :demo-language="demoRuntimeStore.demoLanguage"
-      :is-requesting="demoRuntimeStore.isRequesting"
-      :task-response="demoRuntimeStore.taskResponse"
-      :task-load-failed="demoRuntimeStore.taskLoadFailed"
-      @load-tasks="demoRuntimeStore.loadTasks"
       @reset-counter="demoRuntimeStore.resetCounter"
       @set-active-tab="demoRuntimeStore.setActiveTab"
-      @set-language="demoRuntimeStore.setLanguage"
       @update-counter="demoRuntimeStore.updateCounter"
     />
   </main>

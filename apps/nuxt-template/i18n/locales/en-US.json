@@ -1,5 +1,6 @@
 {
   "demo": {
+    "title": "Nuxt Template Demo",
     "nav": {
       "quickstart": "Quick Start",
       "features": "Features",
@@ -9,7 +10,7 @@
     "hero": {
       "badge": "SSR Ready",
       "title": "Nuxt App\nTemplate",
-      "description": "A Nuxt 4 template that keeps framework conventions while demonstrating file routing, i18n, Pinia state, ofetch API layering, and built-in demo API integration.",
+      "description": "Explore file routing, localization, Pinia and server-rendered data from a built-in Nuxt endpoint.",
       "primaryAction": "View Quick Start",
       "secondaryAction": "View Structure"
     },
@@ -42,7 +43,7 @@
         "routing": "File Routing",
         "i18n": "Nuxt i18n",
         "pinia": "Pinia State",
-        "api": "ofetch Layer",
+        "api": "Initial data",
         "mock": "Demo API",
         "modules": "Nuxt Modules"
       },
@@ -50,7 +51,7 @@
         "routing": "Pages stay in src/pages so routing remains framework-native and predictable.",
         "i18n": "Language files use BCP 47 names and Nuxt i18n handles localized routes.",
         "pinia": "Runtime interaction state lives in src/stores/demo with explicit actions.",
-        "api": "src/api/request.ts wraps ofetch while business calls stay in src/api/demo.ts.",
+        "api": "Load tasks with useFetch and reuse the server-rendered data in the browser.",
         "mock": "The built-in server route returns /api/template-demo/* demo data during local development.",
         "modules": "Pinia, i18n, and Element Plus are registered as Nuxt modules, not app.use calls."
       }
@@ -82,7 +83,7 @@
         "api": {
           "badge": "API",
           "directory": "src/api",
-          "responsibility": "ofetch adapter, shared response types, and business API calls."
+          "responsibility": "Fetch and validate the task list."
         }
       }
     },
@@ -105,11 +106,10 @@
         "history": "Recent changes: {history}"
       },
       "http": {
-        "action": "Load Mock Data",
-        "loading": "Loading...",
-        "error": "Could not load tasks. Please try again.",
-        "requestLine": "GET /api/template-demo/tasks",
-        "time": "{duration}ms via ofetch"
+        "loading": "Loading…",
+        "error": "Could not load tasks.",
+        "retry": "Retry",
+        "empty": "No tasks yet"
       }
     }
   }

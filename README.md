@@ -156,13 +156,17 @@ import '@_shared/assets/styles/tailwind.scss';
 
 ## 🌐 请求层分层约定（推荐）
 
-模板默认**自包含**：每个 app 的 `src/api/request.ts`
-直接基于原生 fetch（Nuxt 用 ofetch）实现最小请求适配，不依赖共享包，开箱即可运行。按以下分层组织请求代码：
+Vue、Electron 和 Capacitor 默认使用应用内的 fetch 适配，Nuxt 使用框架自带的请求能力。各模板都可独立运行。
 
-1. `apps/*/src/api/request.ts`：应用侧请求适配层（baseURL/环境变量、token、locale、401 行为、错误处理）。
-2. `src/modules/<name>/api/`：模块业务接口（就近管理，避免把业务细节堆到基础层）。
+1. 应用请求适配放在
+   `src/api/request.ts`，按项目需要处理接口地址、语言、认证和错误。
+2. 业务接口放在 `src/modules/<name>/api/`，类型按真实接口定义。
 
-当多个 app 需要复用统一请求能力（axios 实例工厂、通用拦截器、统一解包）时，再按需接入可选共享包
+Nuxt 按文件路由组织页面，用 `useFetch` 或 `useAsyncData`
+加载首屏数据，交互时按需调用 `$fetch`。业务接口可放在 `src/api/`，服务端接口放在
+`src/server/api/`。
+
+当多个使用 fetch 适配的应用需要复用统一请求能力（axios 实例工厂、通用拦截器、统一解包）时，再按需接入可选共享包
 `@vup/http`，把上面第 1 层替换为基于 `@vup/http` 的适配：
 
 ```bash

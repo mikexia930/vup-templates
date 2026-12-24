@@ -1,5 +1,6 @@
 {
   "demo": {
+    "title": "Nuxt 模板示例",
     "nav": {
       "quickstart": "快速开始",
       "features": "特性",
@@ -9,7 +10,7 @@
     "hero": {
       "badge": "SSR Ready",
       "title": "Nuxt App\nTemplate",
-      "description": "基于 Nuxt 4 的应用模板，保留框架目录约定，同时展示文件路由、i18n、Pinia 状态、ofetch 请求分层和 内置 demo 接口集成。",
+      "description": "使用 Nuxt 文件路由、国际化、Pinia 和内置接口，在服务端加载页面数据。",
       "primaryAction": "查看快速开始",
       "secondaryAction": "查看目录结构"
     },
@@ -42,7 +43,7 @@
         "routing": "文件路由",
         "i18n": "Nuxt i18n",
         "pinia": "Pinia 状态",
-        "api": "ofetch 请求层",
+        "api": "首屏数据",
         "mock": "Demo API",
         "modules": "Nuxt Modules"
       },
@@ -50,7 +51,7 @@
         "routing": "页面保留在 src/pages 中，让路由继续遵守 Nuxt 框架约定。",
         "i18n": "语言文件使用 BCP 47 命名，并由 Nuxt i18n 处理本地化路由。",
         "pinia": "运行时交互状态放在 src/stores/demo 中，通过明确 action 流转。",
-        "api": "src/api/request.ts 封装 ofetch，业务请求放在 src/api/demo.ts。",
+        "api": "使用 useFetch 加载任务，浏览器复用首屏数据。",
         "mock": "内置 server route 提供 /api/template-demo/* demo 数据。",
         "modules": "Pinia、i18n、Element Plus 通过 Nuxt modules 注册，不使用 app.use。"
       }
@@ -82,7 +83,7 @@
         "api": {
           "badge": "API",
           "directory": "src/api",
-          "responsibility": "ofetch 适配、通用响应类型和业务接口函数。"
+          "responsibility": "按接口约定获取和处理任务数据。"
         }
       }
     },
@@ -105,11 +106,10 @@
         "history": "最近变化：{history}"
       },
       "http": {
-        "action": "加载 Mock 数据",
-        "loading": "加载中...",
-        "error": "任务加载失败，请重新加载。",
-        "requestLine": "GET /api/template-demo/tasks",
-        "time": "ofetch 耗时 {duration}ms"
+        "loading": "加载中…",
+        "error": "任务加载失败。",
+        "retry": "重试",
+        "empty": "暂无任务"
       }
     }
   }
