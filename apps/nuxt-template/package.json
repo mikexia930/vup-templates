@@ -9,14 +9,14 @@
   "license": "MIT",
   "scripts": {
     "build": "nuxt build",
-    "test": "nuxt generate && node --test test/demo.test.mjs",
+    "test": "nuxt generate && node --test",
     "type-check": "vue-tsc --build --noEmit",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "lint": "eslint src/ test/ --ext .vue,.ts,.js,.mjs",
-    "lint:fix": "eslint src/ test/ --ext .vue,.ts,.js,.mjs --fix",
+    "lint": "eslint \"{src,test}/**/*.{vue,ts,js,mjs}\"",
+    "lint:fix": "eslint \"{src,test}/**/*.{vue,ts,js,mjs}\" --fix",
     "format": "prettier --write \"{src,test,i18n}/**/*.{js,mjs,ts,vue,json,css,scss}\"",
     "format:check": "prettier --check \"{src,test,i18n}/**/*.{js,mjs,ts,vue,json,css,scss}\""
   },

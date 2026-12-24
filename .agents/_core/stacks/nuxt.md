@@ -1,12 +1,13 @@
 # Stack: Nuxt
 
-- 首屏用 `useFetch` 或 `useAsyncData`，交互请求用 `$fetch`，不引入 `@vup/http`。
-- API 适配放 `src/api/`，不默认走 `src/modules/<name>/api`。
-- 页面使用 `src/pages/` 文件路由。多语言页面跳转用 `useLocalePath`
-  保留当前语言。
-- 业务逻辑优先沿用项目既有 composables/stores/server/api 组织方式，不强制
-  `src/modules`。
-- 路由守卫使用 `src/middleware/*.ts`。
-- 登录态优先使用 cookie，注意 SSR 和客户端 hydration。
-- 运行时配置使用 Nuxt runtime config，公开变量用 `NUXT_PUBLIC_`。
-- UI 可使用 vup UI 或 Nuxt 生态插件，以项目现有配置为准。
+- `src/pages/` 和 `src/server/api/`
+  按文件路径注册页面和服务端接口。需要分组时按业务域建子目录，无需另建
+  `src/modules/`。
+- 多语言跳转用 `useLocalePath` 保留当前语言，文案放在 `i18n/locales/`。
+- 业务请求放在 `src/api/`。首屏用 `useFetch` 或 `useAsyncData`，交互请求用
+  `$fetch`。
+- 页面内状态用 `ref` 或 `reactive`，跨路由共享时可用
+  `useState`。避免在模块顶层保存用户状态。
+- 路由守卫放在 `src/middleware/`。运行时配置用 `runtimeConfig`，仅公开变量使用
+  `NUXT_PUBLIC_`。
+- 改动首屏时检查服务端输出和浏览器接管后的交互。静态站点还要验证生成产物。

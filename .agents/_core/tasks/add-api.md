@@ -15,8 +15,7 @@
 - Vue/Electron/Capacitor/WXT：默认使用模板自带的自包含
   `src/api/request.ts`（原生 fetch）；项目已接入 `@vup/http`
   时优先复用，需要共享能力时再用 `vup package add http` 接入。
-- Nuxt：使用 ofetch / `$fetch` / `useFetch`，不要引入
-  `@vup/http`；内置 demo 数据用 Nitro server route（`src/server/api/*`）。
+- Nuxt：优先使用框架内置请求能力。
 - uni-app：使用项目内 `src/libs/http` 适配层。
 
 ## 文件落点
@@ -27,7 +26,7 @@
   `src/api/types.ts`。
 - Mock：沿用项目现有方案，需要浏览器拦截示例时参考 `examples/mock`
   中的 MSW 用法。
-- Nuxt 例外：API 通常放 `src/api/<resource>.ts`
+- Nuxt：业务请求放在 `src/api/`，服务端接口放在 `src/server/api/`。
 - Nest 例外：Controller/Service/DTO 跟随 `src/<module>/`
 - uni-app 例外：请求适配使用 `src/libs/http` 或项目既有封装，业务 API 跟随模块。
 

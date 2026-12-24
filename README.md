@@ -186,19 +186,6 @@ vup package add http  # 选择 @vup/http
 需要模拟真实请求时，运行 `vup example add mock`，参考
 [MSW 示例](./examples/mock/README.md)。将处理函数放在使用方项目内，仅在开发环境启动拦截。
 
-## 🧭 Nuxt 模块化例外（重要）
-
-Nuxt 受框架约定影响，`pages/components/composables` 不应强行迁移到
-`modules/`。推荐采用“拆散式模块化”：
-
-- `pages/<domain>/*`：页面入口与路由
-- `components/<domain>/*`：业务组件
-- `stores/<domain>/*`：业务状态
-- `api/<domain>.ts`：业务接口
-- i18n 使用 `<domain>.*` 命名空间
-
-该方式既保留 Nuxt 约定收益，也能维持业务域边界清晰。
-
 ## ✅ 模板验收清单（建议）
 
 在模板仓库运行
