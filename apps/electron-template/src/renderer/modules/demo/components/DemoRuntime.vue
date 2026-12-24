@@ -7,7 +7,6 @@ const props = defineProps<{
   activeTab: RuntimeTab;
   counter: number;
   counterHistory: number[];
-  demoLanguage: DemoLanguage;
   isLoadingRuntime: boolean;
   runtimeFailed: boolean;
   runtimeInfo: DemoRuntimeResponse | null;
@@ -17,7 +16,6 @@ const emit = defineEmits<{
   loadRuntimeInfo: [];
   resetCounter: [];
   setActiveTab: [tab: RuntimeTab];
-  setLanguage: [language: DemoLanguage];
   updateCounter: [delta: number];
 }>();
 
@@ -40,7 +38,6 @@ const historyText = computed(() =>
 
 function switchLanguage(language: DemoLanguage) {
   locale.value = language;
-  emit('setLanguage', language);
 }
 </script>
 
@@ -150,9 +147,7 @@ function switchLanguage(language: DemoLanguage) {
             type="button"
             class="border-primary-2 min-h-[40px] rounded-lg border px-4 font-bold"
             :class="
-              demoLanguage === 'zh-CN'
-                ? 'bg-primary-5 text-neutral-0'
-                : 'bg-neutral-0 text-primary-6'
+              locale === 'zh-CN' ? 'bg-primary-5 text-neutral-0' : 'bg-neutral-0 text-primary-6'
             "
             @click="switchLanguage('zh-CN')"
           >
@@ -162,9 +157,7 @@ function switchLanguage(language: DemoLanguage) {
             type="button"
             class="border-primary-2 min-h-[40px] rounded-lg border px-4 font-bold"
             :class="
-              demoLanguage === 'en-US'
-                ? 'bg-primary-5 text-neutral-0'
-                : 'bg-neutral-0 text-primary-6'
+              locale === 'en-US' ? 'bg-primary-5 text-neutral-0' : 'bg-neutral-0 text-primary-6'
             "
             @click="switchLanguage('en-US')"
           >

@@ -77,6 +77,21 @@ src/
 - 需要原生能力时，先在主进程注册 IPC，再从 preload 暴露语义化方法。
 - 开发 demo 可以使用本地数据或 preload bridge，不默认依赖外部后端。
 
+## 渲染进程请求
+
+示例无需后端。接入业务接口时，在应用的 `.env.local` 中配置
+`VITE_API_BASE_URL=https://api.example.com/v1`，然后重启开发服务或重新打包。未设置时兼容
+`VITE_API_BASE`。
+
+- `src/renderer/api/request.ts` 中的 `request.get('/tasks')` 会请求
+  `https://api.example.com/v1/tasks`。直接传完整地址可跳过前缀。
+- 开发窗口支持相对前缀。打包后页面通过 `file://`
+  加载，请使用完整的 HTTP(S) 地址，并按后端要求配置跨域访问。
+- `Accept-Language`
+  跟随界面语言，调用方可覆盖。请求层不读写登录凭证。HTTP 错误保留
+  `error.status`，由业务决定如何处理 401。
+- 成功的 HEAD 请求和 204、205 响应返回 `undefined`，其他成功响应按 JSON 解析。
+
 ## Demo 说明
 
 当前 demo 展示：

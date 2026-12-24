@@ -6,7 +6,7 @@ import DemoRuntime from '../components/DemoRuntime.vue';
 import DemoStructure from '../components/DemoStructure.vue';
 import { useDemoRuntimeStore } from '../stores/useDemoRuntimeStore';
 
-const { locale, t } = useI18n();
+const { t } = useI18n();
 const demoRuntimeStore = useDemoRuntimeStore();
 
 const navigationItems = [
@@ -18,11 +18,6 @@ const navigationItems = [
 ] as const;
 
 onMounted(() => {
-  const savedLocale = localStorage.getItem('locale');
-  if (savedLocale === 'zh-CN' || savedLocale === 'en-US') {
-    demoRuntimeStore.setLanguage(savedLocale);
-  }
-  locale.value = demoRuntimeStore.demoLanguage;
   void demoRuntimeStore.loadRuntimeInfo();
 });
 
@@ -78,14 +73,12 @@ function scrollToSection(id: string) {
         :active-tab="demoRuntimeStore.activeTab"
         :counter="demoRuntimeStore.counter"
         :counter-history="demoRuntimeStore.counterHistory"
-        :demo-language="demoRuntimeStore.demoLanguage"
         :is-loading-runtime="demoRuntimeStore.isLoadingRuntime"
         :runtime-failed="demoRuntimeStore.runtimeFailed"
         :runtime-info="demoRuntimeStore.runtimeInfo"
         @load-runtime-info="demoRuntimeStore.loadRuntimeInfo"
         @reset-counter="demoRuntimeStore.resetCounter"
         @set-active-tab="demoRuntimeStore.setActiveTab"
-        @set-language="demoRuntimeStore.setLanguage"
         @update-counter="demoRuntimeStore.updateCounter"
       />
     </div>
