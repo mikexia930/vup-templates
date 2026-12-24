@@ -80,6 +80,7 @@ export default {
     },
     bridge: {
       action: '读取运行时信息',
+      error: '读取运行时信息失败，请重新读取。',
       loading: '读取中...',
       empty: '暂无运行时信息。',
     },

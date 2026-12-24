@@ -9,6 +9,7 @@ const props = defineProps<{
   counterHistory: number[];
   demoLanguage: DemoLanguage;
   isLoadingRuntime: boolean;
+  runtimeFailed: boolean;
   runtimeInfo: DemoRuntimeResponse | null;
 }>();
 
@@ -97,7 +98,8 @@ function switchLanguage(language: DemoLanguage) {
             isLoadingRuntime ? t('demo.runtime.bridge.loading') : t('demo.runtime.bridge.action')
           }}
         </button>
-        <div v-if="runtimeRows.length" class="grid grid-cols-2 gap-3">
+        <p v-if="runtimeFailed" role="alert">{{ t('demo.runtime.bridge.error') }}</p>
+        <div v-else-if="runtimeRows.length" class="grid grid-cols-2 gap-3">
           <div
             v-for="[label, value] in runtimeRows"
             :key="label"

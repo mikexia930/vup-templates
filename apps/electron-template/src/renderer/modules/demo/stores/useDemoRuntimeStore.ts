@@ -8,6 +8,7 @@ export const useDemoRuntimeStore = defineStore('electron-demo-runtime', () => {
   const counterHistory = ref<number[]>([]);
   const demoLanguage = ref<DemoLanguage>('zh-CN');
   const isLoadingRuntime = ref(false);
+  const runtimeFailed = ref(false);
   const runtimeInfo = ref<DemoRuntimeResponse | null>(null);
 
   function setActiveTab(tab: RuntimeTab) {
@@ -31,8 +32,12 @@ export const useDemoRuntimeStore = defineStore('electron-demo-runtime', () => {
 
   async function loadRuntimeInfo() {
     isLoadingRuntime.value = true;
+    runtimeFailed.value = false;
     try {
       runtimeInfo.value = await getDemoRuntimeInfo();
+    } catch {
+      runtimeInfo.value = null;
+      runtimeFailed.value = true;
     } finally {
       isLoadingRuntime.value = false;
     }
@@ -44,6 +49,7 @@ export const useDemoRuntimeStore = defineStore('electron-demo-runtime', () => {
     counterHistory,
     demoLanguage,
     isLoadingRuntime,
+    runtimeFailed,
     runtimeInfo,
     loadRuntimeInfo,
     resetCounter,

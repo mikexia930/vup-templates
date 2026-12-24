@@ -5,6 +5,10 @@ export async function getDemoRuntimeInfo(): Promise<DemoRuntimeResponse> {
     return window.electronTemplate.getRuntimeInfo();
   }
 
+  if (window.location.protocol === 'file:' || window.navigator.userAgent.includes('Electron/')) {
+    throw new Error('Electron bridge unavailable');
+  }
+
   return {
     appVersion: 'web-preview',
     chrome: 'browser',

@@ -60,9 +60,12 @@ function scrollToSection(id: string) {
             {{ t(`demo.layout.nav.${item.labelKey}`) }}
           </button>
         </nav>
-        <span class="bg-primary-0 text-primary-6 rounded-full px-3 py-1 text-xs font-bold"
-          >v2.0.0</span
+        <span
+          v-if="demoRuntimeStore.runtimeInfo"
+          class="bg-primary-0 text-primary-6 rounded-full px-3 py-1 text-xs font-bold"
         >
+          {{ demoRuntimeStore.runtimeInfo.appVersion }}
+        </span>
       </div>
     </header>
 
@@ -77,6 +80,7 @@ function scrollToSection(id: string) {
         :counter-history="demoRuntimeStore.counterHistory"
         :demo-language="demoRuntimeStore.demoLanguage"
         :is-loading-runtime="demoRuntimeStore.isLoadingRuntime"
+        :runtime-failed="demoRuntimeStore.runtimeFailed"
         :runtime-info="demoRuntimeStore.runtimeInfo"
         @load-runtime-info="demoRuntimeStore.loadRuntimeInfo"
         @reset-counter="demoRuntimeStore.resetCounter"

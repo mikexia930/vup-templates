@@ -11,13 +11,14 @@
   "scripts": {
     "dev": "electron-forge start",
     "build": "electron-forge package",
+    "test": "node --import tsx --test",
     "type-check": "vue-tsc --noEmit",
     "make": "electron-forge make",
     "publish": "electron-forge publish",
-    "lint": "eslint src/ --ext .vue,.ts,.js",
-    "lint:fix": "eslint src/ --ext .vue,.ts,.js --fix",
-    "format": "prettier --write \"src/**/*.{js,ts,vue,json,css,scss}\"",
-    "format:check": "prettier --check \"src/**/*.{js,ts,vue,json,css,scss}\""
+    "lint": "eslint src/ --ext .vue,.ts,.js,.mjs",
+    "lint:fix": "eslint src/ --ext .vue,.ts,.js,.mjs --fix",
+    "format": "prettier --write \"src/**/*.{js,mjs,ts,vue,json,css,scss}\"",
+    "format:check": "prettier --check \"src/**/*.{js,mjs,ts,vue,json,css,scss}\""
   },
   "devDependencies": {
     "@electron-forge/cli": "^7.9.0",

@@ -18,28 +18,26 @@ Vite 的桌面应用模板，面向跨平台桌面应用开发、打包与分发
 
 ## 快速开始
 
+在工作区根目录运行 `pnpm install`。如果 pnpm 10 提示跳过 `electron`
+的安装脚本，在根目录运行 `pnpm approve-builds`，核对并批准 `electron`
+安装桌面运行时。其他依赖按项目需要决定。
+
+进入应用目录执行：
+
 ```bash
-pnpm install
 pnpm dev
-```
-
-构建与分发：
-
-```bash
-pnpm build
-pnpm make
-pnpm publish
-```
-
-代码质量：
-
-```bash
+pnpm test
 pnpm type-check
 pnpm lint
-pnpm lint:fix
-pnpm format
 pnpm format:check
+pnpm build
 ```
+
+开发窗口自动打开开发者工具。打包后从 `out/`
+启动应用，确认能显示应用版本、读取运行时信息，开发者工具保持关闭。桌面端读取失败时可重试，普通浏览器预览使用占位数据。
+
+`pnpm build` 生成本机应用。`pnpm make`
+按 Forge 配置制作安装包，发布前另行配置发布目标。
 
 ## 目录结构
 
@@ -90,24 +88,6 @@ src/
 - 模块化 i18n 自动聚合
 - Electron 渲染进程目录结构
 - Tailwind CSS + 共享 theme token 的渲染进程样式组织
-
-## Monorepo 安装异常排查
-
-如果出现 Electron 二进制未正确安装：
-
-```txt
-Error: Electron failed to install correctly, please delete node_modules/electron and try installing again
-```
-
-可在当前应用目录重新安装并手动执行 Electron 安装脚本：
-
-```bash
-pnpm install
-cd node_modules/electron
-node install.js
-cd ../..
-pnpm dev
-```
 
 ## 相关文档
 

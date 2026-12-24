@@ -20,6 +20,8 @@ export default defineConfig({
     }),
   ],
   resolve: {
+    // Forge 默认保留符号链接。跟随 pnpm 的真实路径才能解析 Vue 的间接依赖。
+    preserveSymlinks: false,
     alias: {
       '@': path.resolve(__dirname, './src/renderer'),
       '@_shared': path.resolve(__dirname, '../../_shared'),

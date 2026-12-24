@@ -84,6 +84,7 @@ export default {
     },
     bridge: {
       action: 'Read Runtime Info',
+      error: 'Could not read runtime information. Try again.',
       loading: 'Loading...',
       empty: 'No runtime info yet.',
     },
