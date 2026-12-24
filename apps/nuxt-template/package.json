@@ -21,13 +21,9 @@
     "format:check": "prettier --check \"{src,test,i18n}/**/*.{js,mjs,ts,vue,json,css,scss}\""
   },
   "dependencies": {
-    "@element-plus/nuxt": "^1.1.5",
     "@nuxtjs/i18n": "^10.0.6",
-    "@pinia/nuxt": "^0.11.2",
     "nuxt": "^4.1.0",
-    "ofetch": "^1.5.1",
     "vue": "catalog:",
-    "vue-router": "catalog:",
-    "pinia": "catalog:"
+    "vue-router": "catalog:"
   }
 }

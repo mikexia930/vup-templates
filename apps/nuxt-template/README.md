@@ -1,112 +1,44 @@
-# Nuxt SSR 应用模板
+# Nuxt 应用模板
 
-基于 Nuxt 4 + Vue 3 + TypeScript 的应用模板，面向 SSR /
-SSG 网站、内容型应用和需要 Nuxt 文件路由约定的前端项目。
+基于 Nuxt 4、Vue
+3 和 TypeScript。双语任务清单使用 Nuxt 文件路由和内置接口，支持服务端渲染（SSR）和静态生成（SSG）。
 
-## 技术定位
+## 运行与检查
 
-- **主语是 Nuxt**：保留 `pages/`、`components/`、`stores/`、`api/`
-  等 Nuxt 约定目录，不强行迁移到 `modules/`。
-- 首屏用 `useFetch` 或 `useAsyncData` 获取数据，交互请求按需使用 `$fetch`。
-- **i18n 使用 Nuxt 模块**：语言文件使用 `zh-CN` / `en-US`，由 `@nuxtjs/i18n`
-  管理本地化路由。
-- **样式优先走模板基座**：demo 使用 Tailwind CSS 和
-  `_shared/assets/styles/theme` 语义色，覆盖不了的场景才补少量原生 CSS。
-- **Nuxt modules 负责集成**：Pinia、i18n、Element Plus 都通过 Nuxt
-  modules 注册，不使用 Vue SPA 的 `app.use` 方式。
-
-## 快速开始
+在工作区根目录运行 `pnpm install`，再进入应用目录。
 
 ```bash
-pnpm install
 pnpm dev
-```
-
-默认开发地址：
-
-```txt
-http://localhost:9303
-```
-
-构建与预览：
-
-```bash
-pnpm build
-pnpm generate
-pnpm preview
-```
-
-质量检查：
-
-```bash
 pnpm type-check
 pnpm lint
-pnpm lint:fix
-pnpm format
 pnpm format:check
+pnpm test
 ```
 
-## 目录结构
-
-```txt
-src/
-├── api/
-│   └── demo.ts            # useDemoTasks 与任务接口契约
-├── components/
-│   └── demo/              # demo 高内聚区块组件
-├── pages/
-│   ├── demo.vue           # /demo
-│   └── index.vue          # 重定向到 /demo
-├── server/
-│   └── api/template-demo/ # demo 内置接口
-├── stores/
-│   └── demo/
-│       └── index.ts       # demo Pinia 状态
-└── app.vue
-
-i18n/
-└── locales/
-    ├── en-US.json
-    └── zh-CN.json
-```
-
-## 首屏数据
-
-`src/components/demo/DemoRuntime.vue` 调用 `src/api/demo.ts` 中的
-`useDemoTasks`。SSR 和静态生成都会把任务写入页面，浏览器复用首屏数据。静态站点不会运行 Nitro 服务，更新内置任务数据后需要重新生成。
-
-默认读取 `/api/template-demo/tasks`。如配置
-`NUXT_PUBLIC_API_BASE`，则从该地址下的 `/template-demo/tasks`
-读取。`code`、`message` 和 `data`
-是示例接口的约定。其他接口按各自契约处理，模板不代管登录凭证，也不在 401 时跳转。
-
-## 国际化
-
-- 语言文件：`i18n/locales/en-US.json`、`i18n/locales/zh-CN.json`
-- 默认语言：`en-US`
-- 路由策略：`prefix_except_default`
-
-## 验收建议
+打开 `http://localhost:9303/demo` 或
+`/zh-CN/demo`。勾选任务后，进度和筛选结果会同步更新。切换语言会保留当前操作，刷新后重置。
 
 `pnpm test`
-用内置示例数据生成静态页面，检查中英文首页跳转和首屏任务内容。测试使用默认的空
-`NUXT_PUBLIC_API_BASE` 配置。静态生成会写入 `.output`，如需 SSR 产物，测试后运行
-`pnpm build`。
+用内置数据生成静态页面，检查中英文首页跳转、任务内容和完成状态。测试时留空
+`NUXT_PUBLIC_API_BASE`。测试和构建都会写入 `.output`，按需执行最后一步。
 
-- 打开 `/` 和 `/zh-CN/`，确认分别进入 `/demo` 和
-  `/zh-CN/demo`。浏览器语言偏好可能影响根路径的首次跳转。
-- 在运行示例中切换语言，确认地址、当前语言和标题同步变化。
-- 验证任务列表、空态和失败后的重试。
+- SSR 用 `pnpm build` 构建，运行 `pnpm preview` 预览。
+- 静态站点用 `pnpm generate` 生成，产物在
+  `.output/public/`。内置数据变化后需要重新生成。
+- 部署到子目录时，设置 `NUXT_APP_BASE_URL`，例如 `/admin/`。
 
-## 相关文档
+## 从示例开始开发
 
-- [Nuxt](https://nuxt.com/)
-- [Vue 3](https://vuejs.org/)
-- [Pinia](https://pinia.vuejs.org/)
-- [Nuxt i18n](https://i18n.nuxtjs.org/)
-- [Tailwind CSS](https://tailwindcss.com/)
-- [ofetch](https://github.com/unjs/ofetch)
+- `src/pages/index.vue` 用 `useLocalePath`
+  跳转到当前语言的示例页。默认语言为英语，中文路由带 `/zh-CN` 前缀。
+- `src/pages/demo.vue` 用 `useState`
+  在两种语言的路由之间保留筛选条件和勾选状态。页面文案在 `i18n/locales/`。
+- `src/api/demo.ts` 用 `useFetch`
+  获取首屏数据。浏览器复用服务端或静态页面中的数据。
+- `src/server/api/template-demo/tasks.get.ts` 提供
+  `/api/template-demo/tasks`，按 `locale` 返回对应语言的示例任务。
 
-## 许可证
-
-MIT License
+配置 `NUXT_PUBLIC_API_BASE` 后，示例直接请求该地址下的
+`/template-demo/tasks`。跨域时需允许浏览器访问。示例约定 `code` 为 0 时读取
+`data` 数组，每项包含 `id`、`title` 和 `status`。只有 `done`
+计入已完成。请求失败时页面提供重试，登录和鉴权由项目决定。

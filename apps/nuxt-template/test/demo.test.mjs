@@ -14,14 +14,18 @@ test('中英文首页分别跳转到对应语言的示例', () => {
   assert.ok(html('zh-CN/').includes(`url=${localized}"`));
 });
 
-for (const [route, locale] of [
-  ['demo/', 'en-US'],
-  ['zh-CN/demo/', 'zh-CN'],
+for (const [route, locale, title, firstTask] of [
+  ['demo/', 'en-US', 'Task list', 'Define project structure'],
+  ['zh-CN/demo/', 'zh-CN', '任务清单', '确定项目结构'],
 ]) {
-  test(`${locale} 预渲染页面标明语言，正文包含任务`, () => {
+  test(`${locale} 首屏显示翻译后的任务清单和完成状态`, () => {
     const page = html(route);
     assert.ok(page.includes(`lang="${locale}"`));
     const content = page.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
-    assert.match(content, /Define project structure/);
+    assert.ok(content?.includes(title));
+    assert.ok(content.includes(firstTask));
+    const checkboxes = content.match(/<input[^>]*type="checkbox"[^>]*>/g) ?? [];
+    assert.equal(checkboxes.length, 3);
+    assert.equal(checkboxes.filter((input) => input.includes('checked')).length, 1);
   });
 }

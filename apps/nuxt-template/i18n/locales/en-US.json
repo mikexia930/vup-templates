@@ -1,116 +1,15 @@
 {
   "demo": {
-    "title": "Nuxt Template Demo",
-    "nav": {
-      "quickstart": "Quick Start",
-      "features": "Features",
-      "structure": "Structure",
-      "runtime": "Demo"
+    "title": "Task list",
+    "progress": "{done} / {total} complete",
+    "filters": {
+      "all": "All",
+      "pending": "Pending",
+      "done": "Done"
     },
-    "hero": {
-      "badge": "SSR Ready",
-      "title": "Nuxt App\nTemplate",
-      "description": "Explore file routing, localization, Pinia and server-rendered data from a built-in Nuxt endpoint.",
-      "primaryAction": "View Quick Start",
-      "secondaryAction": "View Structure"
-    },
-    "quickstart": {
-      "title": "Quick Start",
-      "description": "Use Nuxt-native commands for development, SSR build, SSG output, and quality checks.",
-      "items": {
-        "dev": {
-          "title": "Development",
-          "description": "Start the Nuxt dev server with HMR."
-        },
-        "build": {
-          "title": "SSR Build",
-          "description": "Build the production Nitro server output."
-        },
-        "generate": {
-          "title": "Static Output",
-          "description": "Generate static pages when the project targets SSG."
-        },
-        "lint": {
-          "title": "Quality Gate",
-          "description": "Run lint checks before shipping changes."
-        }
-      }
-    },
-    "features": {
-      "title": "Core Capabilities",
-      "description": "Show the Nuxt-specific capabilities this template should teach first.",
-      "titles": {
-        "routing": "File Routing",
-        "i18n": "Nuxt i18n",
-        "pinia": "Pinia State",
-        "api": "Initial data",
-        "mock": "Demo API",
-        "modules": "Nuxt Modules"
-      },
-      "items": {
-        "routing": "Pages stay in src/pages so routing remains framework-native and predictable.",
-        "i18n": "Language files use BCP 47 names and Nuxt i18n handles localized routes.",
-        "pinia": "Runtime interaction state lives in src/stores/demo with explicit actions.",
-        "api": "Load tasks with useFetch and reuse the server-rendered data in the browser.",
-        "mock": "The built-in server route returns /api/template-demo/* demo data during local development.",
-        "modules": "Pinia, i18n, and Element Plus are registered as Nuxt modules, not app.use calls."
-      }
-    },
-    "structure": {
-      "title": "Directory Structure",
-      "description": "Nuxt keeps its framework directories; modularity is expressed through pages, components, stores, and api boundaries.",
-      "table": {
-        "layer": "Layer",
-        "directory": "Directory",
-        "responsibility": "Responsibility"
-      },
-      "layers": {
-        "pages": {
-          "badge": "Pages",
-          "directory": "src/pages",
-          "responsibility": "File-system routing and page composition."
-        },
-        "components": {
-          "badge": "UI",
-          "directory": "src/components/demo",
-          "responsibility": "High-cohesion demo sections with internal display data."
-        },
-        "state": {
-          "badge": "State",
-          "directory": "src/stores/demo",
-          "responsibility": "Pinia runtime state, actions, and interaction flow."
-        },
-        "api": {
-          "badge": "API",
-          "directory": "src/api",
-          "responsibility": "Fetch and validate the task list."
-        }
-      }
-    },
-    "runtime": {
-      "title": "Runtime Demo",
-      "description": "Small interactions showing Nuxt i18n, Pinia state, and API/mock boundaries.",
-      "tabs": {
-        "i18n": "i18n",
-        "state": "State",
-        "http": "Request"
-      },
-      "i18n": {
-        "heading": "Localized Nuxt Runtime",
-        "description": "Switching language goes through Nuxt i18n and updates the localized route context.",
-        "current": "Current language: English (en-US)"
-      },
-      "counter": {
-        "reset": "Reset",
-        "none": "none",
-        "history": "Recent changes: {history}"
-      },
-      "http": {
-        "loading": "Loading…",
-        "error": "Could not load tasks.",
-        "retry": "Retry",
-        "empty": "No tasks yet"
-      }
-    }
+    "empty": "No matching tasks",
+    "loading": "Loading…",
+    "error": "Could not load tasks.",
+    "retry": "Retry"
   }
 }
