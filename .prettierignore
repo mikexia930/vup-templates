@@ -1,0 +1,2 @@
+# 保留 unplugin-auto-import 生成的声明，避免格式化后下次构建再次改写。
+**/auto-imports.d.ts

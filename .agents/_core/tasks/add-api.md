@@ -18,14 +18,13 @@
 - Nuxt：使用 ofetch / `$fetch` / `useFetch`，不要引入
   `@vup/http`；内置 demo 数据用 Nitro server route（`src/server/api/*`）。
 - uni-app：使用项目内 `src/libs/http` 适配层。
-- 通用响应类型不要多处重复定义；默认在 `src/api/types.ts` 本地定义，接入
-  `@vup/http` 后再从共享层 re-export。
 
 ## 文件落点
 
 - 应用请求适配：`src/api/request.ts`
-- 通用类型：`src/api/types.ts`
-- 模块 API：`src/modules/<module>/api/<resource>.ts`
+- 模块 API 和接口类型放在
+  `src/modules/<module>/api/`，多个模块确实共用的类型再提取到
+  `src/api/types.ts`。
 - Mock：沿用项目现有方案，需要浏览器拦截示例时参考 `examples/mock`
   中的 MSW 用法。
 - Nuxt 例外：API 通常放 `src/api/<resource>.ts`

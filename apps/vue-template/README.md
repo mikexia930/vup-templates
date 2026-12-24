@@ -18,6 +18,8 @@ pnpm build
 打开 `http://localhost:9301` 会跳转到
 `/demo`。勾选任务后，进度和筛选结果会同步更新。切换语言会保留当前筛选。任务数据只保存在当前页面，刷新或离开后重置。
 
+`auto-imports.d.ts` 由 Vite 插件生成并随模板提交，首次构建前也能检查类型。
+
 ## 从示例开始开发
 
 从 `src/router/routes.ts` 找到页面入口。路由通过 `src/modules/demo/index.ts`
@@ -43,11 +45,12 @@ pnpm build
 `/api/tasks`。未设置新变量时仍读取旧的 `VITE_API_BASE`。
 
 - `Accept-Language` 默认跟随当前界面语言，调用方可以覆盖。
+- 成功的 HEAD 请求和 204、205 响应返回
+  `undefined`。其他成功响应按 JSON 解析，格式错误会抛出异常。
 - HTTP 错误保留 `error.status`。模板不读写登录凭证，鉴权和 401 处理由项目决定。
-- 业务接口函数放 `src/modules/<name>/api`
-- 接口请求 / 响应类型跟 `api` 走，例如 `src/modules/<name>/api/types.ts`
-- `src/modules/<name>/types` 只放模块内多处共享、且不只属于接口契约的领域类型
-- 不在基础请求文件里堆业务细节
+- 业务接口函数和类型放在
+  `src/modules/<name>/api/`。按实际接口定义返回类型，多个模块共用时再提取到
+  `src/api/types.ts`。
 
 ### 请求取消
 

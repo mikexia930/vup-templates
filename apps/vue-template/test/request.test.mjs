@@ -55,3 +55,24 @@ test('POST 发送 JSON，保留调用方指定的请求头和取消信号', asyn
   const headers = { Authorization: 'Custom', 'Accept-Language': 'fr' };
   assert.deepEqual(await request.post('/tasks', { done: true }, { headers, signal }), { ok: true });
 });
+
+for (const [method, status] of [
+  ['DELETE', 204],
+  ['POST', 205],
+  ['head', 200],
+]) {
+  test(`${method} ${status} 成功且没有响应体时返回 undefined`, async (t) => {
+    t.mock.method(globalThis, 'fetch', async () => new Response(null, { status }));
+    assert.equal(await request('/tasks/1', { method }), undefined);
+  });
+}
+
+test('HEAD 失败时保留 HTTP 错误', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 404 }));
+  await assert.rejects(request('/tasks/1', { method: 'HEAD' }), { status: 404 });
+});
+
+test('普通响应中的无效 JSON 仍然报错', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response('not JSON'));
+  await assert.rejects(request.get('/tasks'), SyntaxError);
+});

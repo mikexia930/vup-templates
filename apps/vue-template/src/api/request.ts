@@ -18,7 +18,7 @@ function buildUrl(url: string, query?: RequestOptions['query']) {
   return requestUrl.toString();
 }
 
-async function request<T>(url: string, options: RequestOptions = {}): Promise<T> {
+async function request<T>(url: string, options: RequestOptions = {}): Promise<T | undefined> {
   const { query, headers, ...fetchOptions } = options;
   const requestHeaders = new Headers(headers);
   if (!requestHeaders.has('Accept-Language')) {
@@ -36,6 +36,13 @@ async function request<T>(url: string, options: RequestOptions = {}): Promise<T>
     });
   }
 
+  if (
+    response.status === 204 ||
+    response.status === 205 ||
+    fetchOptions.method?.toUpperCase() === 'HEAD'
+  ) {
+    return undefined;
+  }
   return response.json() as Promise<T>;
 }
 

@@ -3,8 +3,7 @@
 ## TypeScript
 
 - 避免 `any`，优先用明确类型、泛型或 `unknown` 后收窄。
-- API 响应类型不要重复漂移；模板默认在 `src/api/types.ts` 本地定义
-  `ApiResponse`，接入 `@vup/http` 后再改为从共享层 re-export。
+- 按实际接口契约定义响应类型，优先复用项目已有类型。
 - 已配置 auto-import 的项目，不重复导入 Vue/Pinia/router/i18n 常用 API，除非实际项目未配置。
 
 ## Vue
