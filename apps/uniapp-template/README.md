@@ -19,18 +19,23 @@ TypeScript 的跨平台应用开发模板，支持 H5、小程序、App 等多�
 | 技术       | 版本 | 说明                         |
 | ---------- | ---- | ---------------------------- |
 | UniApp     | 3.0+ | 跨平台应用开发框架           |
-| Vue        | 3.5+ | 渐进式 JavaScript 框架       |
+| Vue        | 3.4  | 渐进式 JavaScript 框架       |
 | TypeScript | 5.0+ | JavaScript 的超集            |
-| Vite       | 6.0+ | 下一代前端构建工具           |
+| Vite       | 5.4  | 下一代前端构建工具           |
 | vue-i18n   | 9.0+ | Vue.js 国际化插件            |
-| pnpm       | 8.0+ | 快速、节省磁盘空间的包管理器 |
+| pnpm       | 10+  | 快速、节省磁盘空间的包管理器 |
 
 ## 🚀 快速开始
 
 ### 1. 安装依赖
 
+在应用目录执行以下命令。安装、类型检查和构建只使用本应用依赖。ESLint 和 Prettier 共用根工程工具，使用它们前先在根目录安装依赖。
+
+当前 uni-app 的服务端渲染器要求 Vue 3.4.21，升级时一起验证 Pinia 和 H5 路由。
+
 ```bash
-pnpm install
+pnpm install --ignore-workspace --frozen-lockfile
+pnpm type-check
 ```
 
 ### 2. 启动开发服务器

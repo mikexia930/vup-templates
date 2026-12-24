@@ -2,8 +2,7 @@
  * HTTP 抽象层类型定义
  *
  * 模板自包含：基于 uni.request 实现，无需额外依赖。
- * API 设计与可选共享包 @vup/http 对齐，真实项目需要共享请求能力时
- * 可通过 vup package add @vup/http 接入。
+ * 接口与 @vup/http 对齐，运行时只使用 uni.request。
  */
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'OPTIONS' | 'HEAD';
@@ -166,7 +165,7 @@ export class HttpError extends Error {
     this.timeout = init.timeout ?? false;
     this.raw = init.raw;
     this.response = init.response;
-    this.config = init.config;
+    if (init.config !== undefined) this.config = init.config;
   }
 }
 

@@ -198,11 +198,11 @@ export function createHttpClient(options: CreateHttpClientOptions = {}): HttpCli
       const task = uni.request({
         url: finalUrl,
         method,
-        data: finalData as string | AnyObject | ArrayBuffer | undefined,
+        ...(finalData !== undefined && { data: finalData as string | AnyObject | ArrayBuffer }),
         header: finalHeader,
         timeout: config.timeout ?? timeout,
-        dataType: config.dataType,
-        responseType: config.responseType,
+        ...(config.dataType !== undefined && { dataType: config.dataType }),
+        ...(config.responseType !== undefined && { responseType: config.responseType }),
         success: (res) => {
           if (cancelKey) clearPending(cancelKey, task);
 
