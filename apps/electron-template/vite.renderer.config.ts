@@ -9,8 +9,9 @@ export default defineConfig({
   plugins: [
     vue(),
     AutoImport({
-      imports: ['vue', 'vue-router', 'pinia', 'vue-i18n'],
+      imports: ['vue', 'vue-router', 'vue-i18n'],
       dts: path.resolve(__dirname, 'auto-imports.d.ts'),
+      dtsMode: 'overwrite',
       vueTemplate: true,
       eslintrc: {
         enabled: true,
@@ -31,16 +32,6 @@ export default defineConfig({
     target: 'es2015',
     minify: 'esbuild',
     sourcemap: false,
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          vendor: ['vue', 'vue-router', 'pinia'],
-        },
-      },
-    },
-  },
-  optimizeDeps: {
-    include: ['vue', 'vue-router', 'pinia'],
   },
   server: {
     host: '0.0.0.0',

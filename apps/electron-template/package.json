@@ -35,7 +35,6 @@
     "@electron-forge/shared-types": "^7.9.0"
   },
   "dependencies": {
-    "pinia": "catalog:",
     "vue": "catalog:",
     "vue-i18n": "catalog:",
     "vue-router": "catalog:",

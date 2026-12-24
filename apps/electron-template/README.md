@@ -1,20 +1,7 @@
 # Electron 桌面应用模板
 
-基于 Electron Forge + Vue 3 + TypeScript +
-Vite 的桌面应用模板，面向跨平台桌面应用开发、打包与分发。
-
-## 技术定位
-
-- **主语是 Electron**：模板重点展示主进程、preload、安全桥接、渲染进程和打包工作流。
-- **渲染进程按 Vue 模板分层**：业务代码放在 `src/renderer/modules/<name>/`。
-- **Hash 路由**：桌面文件协议和打包环境下使用 `createWebHashHistory`。
-- **i18n 自动聚合**：根语言包使用 `zh-CN` / `en-US`，自动扫描
-  `modules/*/locales`。
-- **接口类型跟 API 走**：请求 / 响应类型放到模块 `api/types.ts`；模块 `types/`
-  只放多处共享的运行时类型。
-- **样式优先走模板基座**：渲染进程 demo 使用 Tailwind CSS 和
-  `_shared/assets/styles/theme`
-  语义色，只有 Tailwind 覆盖不了的场景才补少量原生 CSS。
+基于 Electron Forge、Vue
+3、TypeScript 和 Vite。双语首页展示当前应用和运行环境的版本，不需要后端。
 
 ## 快速开始
 
@@ -39,43 +26,30 @@ pnpm build
 `pnpm build` 生成本机应用。`pnpm make`
 按 Forge 配置制作安装包，发布前另行配置发布目标。
 
-## 目录结构
+## 从首页追踪一次调用
 
-```txt
-src/
-├── main.ts                       # Electron 主进程入口
-├── preload.ts                    # 安全桥接
-└── renderer/
-    ├── api/
-    │   ├── request.ts            # 应用侧请求适配层
-    │   └── types.ts
-    ├── locales/
-    │   ├── common/
-    │   │   ├── zh-CN.ts
-    │   │   └── en-US.ts
-    │   ├── zh-CN.ts              # common + 自动聚合 modules/*
-    │   └── en-US.ts
-    ├── modules/
-    │   └── demo/
-    │       ├── api/              # 接口函数与响应类型
-    │       ├── components/
-    │       ├── locales/
-    │       ├── stores/
-    │       ├── types/            # 模块级共享类型
-    │       └── views/
-    ├── router/
-    ├── views/
-    ├── App.vue
-    └── main.ts
-```
+1. `src/renderer/router/routes.ts` 使用 Hash 路由，默认进入
+   `#/demo`。`modules/demo/index.ts` 加载 `views/DemoPage.vue`。
+2. 页面启动或点击刷新时，`modules/demo/api/demo.ts` 调用
+   `window.electronTemplate.getRuntimeInfo()`。加载和错误状态由页面管理。
+3. `src/preload.ts` 通过 `contextBridge` 暴露这个方法。`src/main.ts` 处理
+   `app:get-runtime-info`，返回应用版本、平台和运行时版本。返回类型见
+   `src/renderer/types/electron.ts`。
 
-## Electron 约定
+新增桌面能力时，按需增加主进程处理函数和预加载方法。渲染进程只调用这些方法，不直接访问 Node 或 Electron。
 
-- 主进程只处理窗口、生命周期、原生能力和 IPC handler。
-- preload 只通过 `contextBridge` 暴露有限 API。
-- 渲染进程不要直接 `require('electron')` 或访问 Node 能力。
-- 需要原生能力时，先在主进程注册 IPC，再从 preload 暴露语义化方法。
-- 开发 demo 可以使用本地数据或 preload bridge，不默认依赖外部后端。
+## 替换首页
+
+以下路径相对于 `src/renderer/`。
+
+1. 创建业务首页。在 `router/routes.ts` 中让 `/` 加载新页面，移除 `loadDemoPage`
+   导入和 `/demo` 路由，保留最后的兜底路由。
+2. 删除
+   `modules/demo/`。示例页面、桥接调用测试及中英文文案会一起移除。应用仍可使用预加载接口，模块文案由
+   `locales/` 自动聚合。
+3. 运行 `pnpm test`、`pnpm type-check` 和
+   `pnpm build`。打开打包后的应用，确认新首页正常，访问 `#/demo`
+   后可以从兜底页返回首页。
 
 ## 渲染进程请求
 
@@ -91,27 +65,3 @@ src/
   跟随界面语言，调用方可覆盖。请求层不读写登录凭证。HTTP 错误保留
   `error.status`，由业务决定如何处理 401。
 - 成功的 HEAD 请求和 204、205 响应返回 `undefined`，其他成功响应按 JSON 解析。
-
-## Demo 说明
-
-当前 demo 展示：
-
-- Electron Forge 开发、打包、安装包制作流程
-- 主进程 / preload / renderer 边界
-- `contextBridge` 读取运行时信息
-- Pinia 状态演示
-- 模块化 i18n 自动聚合
-- Electron 渲染进程目录结构
-- Tailwind CSS + 共享 theme token 的渲染进程样式组织
-
-## 相关文档
-
-- [Electron](https://www.electronjs.org/)
-- [Electron Forge](https://www.electronforge.io/)
-- [Vue 3](https://vuejs.org/)
-- [Vite](https://vite.dev/)
-- [Vue Router](https://router.vuejs.org/)
-- [Pinia](https://pinia.vuejs.org/)
-- [Vue i18n](https://vue-i18n.intlify.dev/)
-- [@vup/http](../../packages/http/README.md)
-- [@vup/ui](../../packages/ui/README.md)
