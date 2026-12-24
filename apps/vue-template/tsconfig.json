@@ -8,12 +8,5 @@
       "@_shared/*": ["../../_shared/*"]
     }
   },
-  "include": [
-    "src/**/*.ts",
-    "src/**/*.d.ts",
-    "src/**/*.vue",
-    "auto-imports.d.ts",
-    "src/vue-shim.d.ts"
-  ],
-  "exclude": ["src/views/index/Index.vue", "src/views/docs/Docs.vue", "src/views/demo/Demo.vue"]
+  "include": ["src/**/*", "auto-imports.d.ts"]
 }

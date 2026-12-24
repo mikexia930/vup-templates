@@ -198,7 +198,7 @@ Nuxt 受框架约定影响，`pages/components/composables` 不应强行迁移�
 ## ✅ 模板验收清单（建议）
 
 在模板仓库运行
-`node --test apps/workspace.test.mjs`，检查工作区成员和 uni-app 在未安装根依赖时的类型检查、H5 与微信小程序构建。测试在临时目录安装依赖。
+`node --test apps/workspace.test.mjs`，核对工作区成员和各模板的检查脚本。测试还会在临时目录单独安装 uni-app 依赖，验证类型检查、H5 和微信小程序构建。
 
 根据本次改动选择相关检查。
 
@@ -211,18 +211,25 @@ Nuxt 受框架约定影响，`pages/components/composables` 不应强行迁移�
 
 ## 🔧 开发工具
 
-### 代码规范
+### 代码检查
+
+改动单个应用、共享包或示例时，在对应目录执行 `pnpm type-check`、`pnpm lint` 和
+`pnpm format:check`。再按改动范围运行测试和构建。
+
+改动公共配置时，在根目录检查整个工作区。
 
 ```bash
-# 检查所有应用代码
+pnpm type-check:all
 pnpm lint:all
-
-# 修复所有应用代码
-pnpm lint:fix:all
-
-# 格式化所有应用代码
-pnpm format:all
+pnpm format:check:all
 ```
+
+- uni-app 独立安装和检查。它的类型检查和构建只需自身依赖，Lint 和格式检查还需安装根工程工具。
+- Nuxt 和 WXT 在安装时生成类型。若跳过了安装脚本，在对应应用目录执行
+  `pnpm run postinstall`。
+
+需要自动修改文件时，再运行 `pnpm lint:fix` 或 `pnpm format`。根目录的
+`pnpm lint:fix:all` 和 `pnpm format:all` 会修改整个工作区。
 
 ### 版本管理
 

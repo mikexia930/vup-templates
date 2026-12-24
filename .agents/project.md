@@ -24,7 +24,9 @@
 
 ## Commands
 
-- 主工作区在根目录执行 `pnpm install`、`pnpm lint:all` 和 `pnpm build:all`。
+- 在根目录运行 `pnpm install` 安装主工作区依赖。
+- 工作区检查用 `pnpm type-check:all`、`pnpm lint:all` 和
+  `pnpm format:check:all`，构建用 `pnpm build:all`。
 - 成员范围和公共版本见 `pnpm-workspace.yaml`。
 
 ## Module Style

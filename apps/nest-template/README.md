@@ -46,6 +46,7 @@ pnpm test
 pnpm test:e2e
 pnpm test:cov
 
+pnpm type-check
 pnpm lint
 pnpm lint:fix
 

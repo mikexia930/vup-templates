@@ -9,6 +9,7 @@
   "license": "MIT",
   "scripts": {
     "build": "nuxt build",
+    "type-check": "vue-tsc --build --noEmit",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",

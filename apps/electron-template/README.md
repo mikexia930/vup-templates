@@ -34,6 +34,7 @@ pnpm publish
 代码质量：
 
 ```bash
+pnpm type-check
 pnpm lint
 pnpm lint:fix
 pnpm format

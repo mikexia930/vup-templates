@@ -35,6 +35,7 @@ commit、打 tag、准备 push、检查为什么 push 会触发发布时使用�
 
 - `pnpm lint:all`
 - `pnpm type-check:all`
+- `pnpm format:check:all`
 - `pnpm build:all`
 - 单 app/package 的 lint/build/test
 

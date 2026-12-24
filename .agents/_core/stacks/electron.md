@@ -1,7 +1,7 @@
 # Stack: Electron
 
 - 主进程、preload、renderer 按项目现有目录分层。
-- Renderer 侧按 Vue 规则组织：模块、路由、UI、`@vup/http`。
+- Renderer 侧按 Vue 规则组织，沿用现有 UI 和请求适配。
 - Renderer 业务模块默认放 `src/renderer/modules/<module>/`
   或项目既有 renderer 模块目录。
 - 主进程不要直接依赖浏览器 API。

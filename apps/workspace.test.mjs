@@ -1,10 +1,37 @@
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
-import { copyFileSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 // eslint-disable-next-line test/no-import-node-test -- 模板仓库直接使用 Node 内置测试运行器。
 import { test } from 'node:test';
+
+// pnpm 递归执行时会跳过没有对应脚本的成员，检查模板仓库本身也要包含独立的 uni-app。
+test('每个应用、共享包和示例都提供类型、lint 和格式检查', () => {
+  const missing = [];
+  for (const group of ['apps', 'packages', 'examples']) {
+    const root = new URL(`../${group}/`, import.meta.url);
+    for (const name of readdirSync(root)) {
+      const file = new URL(`${name}/package.json`, root);
+      if (!existsSync(file)) continue;
+      const { scripts } = JSON.parse(readFileSync(file, 'utf8'));
+      for (const command of ['type-check', 'lint', 'format:check']) {
+        if (!scripts?.[command]) missing.push(`${group}/${name} 缺少 ${command}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
+});
 
 // 在仓库外验证，避免父目录的 node_modules 掩盖缺失的依赖。
 function fixture(t) {

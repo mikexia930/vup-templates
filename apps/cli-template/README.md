@@ -43,6 +43,7 @@ pnpm build
 pnpm build:dev
 
 # 代码质量
+pnpm type-check
 pnpm lint
 pnpm lint:fix
 pnpm format

@@ -10,11 +10,12 @@
   "scripts": {
     "dev": "vitepress dev",
     "build": "vitepress build",
+    "type-check": "vue-tsc --noEmit",
     "preview": "vitepress preview",
-    "lint": "eslint src/ --ext .vue,.ts,.js",
-    "lint:fix": "eslint src/ --ext .vue,.ts,.js --fix",
-    "format": "prettier --write \"src/**/*.{js,ts,vue,json,css,scss}\"",
-    "format:check": "prettier --check \"src/**/*.{js,ts,vue,json,css,scss}\""
+    "lint": "eslint src .vitepress/config.mts .vitepress/theme --ext .vue,.ts,.mts,.js",
+    "lint:fix": "eslint src .vitepress/config.mts .vitepress/theme --ext .vue,.ts,.mts,.js --fix",
+    "format": "prettier --write \"src/**/*.{md,js,ts,vue,json,css,scss}\" \".vitepress/config.mts\" \".vitepress/theme/**/*.{ts,vue,json,css,scss}\"",
+    "format:check": "prettier --check \"src/**/*.{md,js,ts,vue,json,css,scss}\" \".vitepress/config.mts\" \".vitepress/theme/**/*.{ts,vue,json,css,scss}\""
   },
   "devDependencies": {
     "vitepress": "2.0.0-alpha.12"

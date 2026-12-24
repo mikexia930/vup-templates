@@ -61,9 +61,8 @@ Stack 文件只记录 vup 的平台差异，不教框架基础用法。
 
 ## 常用验证
 
-优先使用目标 app/package 自带脚本。找不到脚本时再查看根 `package.json`。
-
-- 主工作区：`pnpm lint:all`、`pnpm build:all`
-- 单应用：`pnpm --filter <name> lint`、`pnpm --filter <name> build`
+- 在改动的应用、共享包或示例目录执行 `pnpm type-check`、`pnpm lint` 和
+  `pnpm format:check`，按影响范围补充测试和构建。
+- 修改公共配置时，按 `.agents/project.md` 的命令检查主工作区。
 - `workspaceIsolate: true` 的应用在应用目录内使用
   `pnpm install --ignore-workspace`，单独验证。

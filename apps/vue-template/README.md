@@ -26,6 +26,7 @@ pnpm dev
 
 ```bash
 pnpm build
+pnpm type-check
 pnpm lint
 pnpm lint:fix
 pnpm format

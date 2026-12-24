@@ -1,26 +1,14 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "target": "ESNext",
-    "module": "commonjs",
-    "allowJs": true,
-    "skipLibCheck": true,
-    "esModuleInterop": true,
-    "noImplicitAny": true,
-    "sourceMap": true,
     "baseUrl": ".",
     "outDir": "dist",
-    "moduleResolution": "node",
-    "resolveJsonModule": true,
+    "allowJs": true,
+    "types": ["node", "vite/client"],
     "paths": {
-      "@/*": ["src/renderer/*"],
+      "@/*": ["./src/renderer/*"],
       "@_shared/*": ["../../_shared/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue", "auto-imports.d.ts"],
-  "exclude": [
-    "src/renderer/views/index/Index.vue",
-    "src/renderer/views/docs/Docs.vue",
-    "src/renderer/views/demo/Demo.vue"
-  ]
+  "include": ["src/**/*", "auto-imports.d.ts", "forge.env.d.ts"]
 }

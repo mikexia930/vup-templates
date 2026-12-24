@@ -40,6 +40,7 @@ pnpm preview
 质量检查：
 
 ```bash
+pnpm type-check
 pnpm lint
 pnpm lint:fix
 pnpm format
@@ -112,7 +113,9 @@ package 就能直接运行。真实项目接入后端时，保持业务接口函
 ## 验收建议
 
 ```bash
+pnpm type-check
 pnpm lint
+pnpm format:check
 pnpm build
 ```
 

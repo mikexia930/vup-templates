@@ -25,6 +25,7 @@
   "scripts": {
     "dev": "NODE_ENV=development tsx src/index.ts",
     "build": "NODE_ENV=production node esbuild.config.js",
+    "type-check": "tsc --noEmit",
     "build:dev": "NODE_ENV=development node esbuild.config.js --dev",
     "build:watch": "NODE_ENV=development node esbuild.config.js --dev --watch",
     "start": "node .output/index.js",

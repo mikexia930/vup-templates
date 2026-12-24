@@ -26,7 +26,8 @@
 - 应用请求适配：`src/api/request.ts`
 - 通用类型：`src/api/types.ts`
 - 模块 API：`src/modules/<module>/api/<resource>.ts`
-- Mock：优先看 `@vup/mock` 或现有 mock 目录
+- Mock：沿用项目现有方案，需要浏览器拦截示例时参考 `examples/mock`
+  中的 MSW 用法。
 - Nuxt 例外：API 通常放 `src/api/<resource>.ts`
 - Nest 例外：Controller/Service/DTO 跟随 `src/<module>/`
 - uni-app 例外：请求适配使用 `src/libs/http` 或项目既有封装，业务 API 跟随模块。
