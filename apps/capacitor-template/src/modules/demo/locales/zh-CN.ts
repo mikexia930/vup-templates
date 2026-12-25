@@ -74,6 +74,13 @@ export default {
     },
     description: '用移动端控件展示 i18n、Pinia 状态和 API 分层。',
     http: {
+      tasks: {
+        shell: '搭建移动端壳层',
+        layout: '适配安全区与真机滚动',
+        native: '接入原生能力示例',
+        sync: '同步 iOS / Android 工程',
+      },
+      states: { done: '已完成', active: '进行中', pending: '待开始' },
       action: '发起请求',
       loading: '请求中...',
       owner: '负责人',

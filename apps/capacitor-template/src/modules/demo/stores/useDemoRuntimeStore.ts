@@ -2,19 +2,14 @@ import { defineStore } from 'pinia';
 
 import { fetchDemoTasks } from '../api/demo';
 import type { DemoTaskResponse } from '../api/types';
-import type { DemoLanguage, RuntimeTab } from '../types/demo';
+import type { RuntimeTab } from '../types/demo';
 
 export const useDemoRuntimeStore = defineStore('capacitor-demo-runtime', () => {
   const activeTab = ref<RuntimeTab>('i18n');
   const counter = ref(0);
   const counterHistory = ref<string[]>([]);
-  const demoLanguage = ref<DemoLanguage>('zh-CN');
   const isRequesting = ref(false);
   const taskResponse = ref<DemoTaskResponse | null>(null);
-
-  function setLanguage(language: DemoLanguage) {
-    demoLanguage.value = language;
-  }
 
   function setActiveTab(tab: RuntimeTab) {
     activeTab.value = tab;
@@ -27,7 +22,7 @@ export const useDemoRuntimeStore = defineStore('capacitor-demo-runtime', () => {
 
   function resetCounter() {
     counter.value = 0;
-    counterHistory.value = ['已重置'];
+    counterHistory.value = [];
   }
 
   async function loadTasks() {
@@ -45,12 +40,10 @@ export const useDemoRuntimeStore = defineStore('capacitor-demo-runtime', () => {
     activeTab,
     counter,
     counterHistory,
-    demoLanguage,
     isRequesting,
     loadTasks,
     resetCounter,
     setActiveTab,
-    setLanguage,
     taskResponse,
     updateCounter,
   };

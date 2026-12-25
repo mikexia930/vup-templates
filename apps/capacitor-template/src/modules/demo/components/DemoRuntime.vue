@@ -7,7 +7,6 @@ const props = defineProps<{
   activeTab: RuntimeTab;
   counter: number;
   counterHistory: string[];
-  demoLanguage: DemoLanguage;
   isRequesting: boolean;
   taskResponse: DemoTaskResponse | null;
 }>();
@@ -16,7 +15,6 @@ const emit = defineEmits<{
   loadTasks: [];
   resetCounter: [];
   setActiveTab: [tab: RuntimeTab];
-  setLanguage: [language: DemoLanguage];
   updateCounter: [delta: number];
 }>();
 
@@ -41,7 +39,7 @@ function getLanguageClass(language: DemoLanguage) {
   const baseClass =
     'min-h-[46px] cursor-pointer rounded-lg border border-primary-5 px-[18px] text-[15px] font-bold max-[720px]:min-h-[38px] max-[720px]:text-[14px]';
 
-  if (props.demoLanguage === language) {
+  if (locale.value === language) {
     return `${baseClass} bg-primary-5 text-white`;
   }
 
@@ -50,7 +48,6 @@ function getLanguageClass(language: DemoLanguage) {
 
 function switchLanguage(language: DemoLanguage) {
   locale.value = language;
-  emit('setLanguage', language);
 }
 </script>
 
@@ -172,10 +169,11 @@ function switchLanguage(language: DemoLanguage) {
             class="border-neutral-3 grid gap-[3px] border-t p-[18px]"
           >
             <h3 class="text-neutral-9 m-0 text-[20px] font-extrabold max-[720px]:text-[17px]">
-              {{ task.name }}
+              {{ t(`demo.runtime.http.tasks.${task.nameKey}`) }}
             </h3>
             <p class="leading-md text-neutral-6 m-0 text-[15px] max-[720px]:text-[13px]">
-              {{ t('demo.runtime.http.status') }}: {{ task.status }} ·
+              {{ t('demo.runtime.http.status') }}:
+              {{ t(`demo.runtime.http.states.${task.status}`) }} ·
               {{ t('demo.runtime.http.owner') }}: {{ task.owner }}
             </p>
           </div>

@@ -21,6 +21,18 @@ pnpm dev
 
 本地开发默认端口：`9305`
 
+## 接口和语言
+
+示例数据在本地生成。接入后端时，在应用的 `.env.local` 中设置
+`VITE_API_BASE_URL=https://api.example.com/v1`，然后重启开发服务或重新构建并同步。未设置时兼容旧的
+`VITE_API_BASE`。
+
+- Web 预览可使用同源路径。原生 WebView 的本地站点用于加载应用资源，业务接口需要完整的 HTTP(S) 地址。直接传完整地址可跳过前缀。
+- `src/api/request.ts`
+  默认使用当前界面语言，调用方可覆盖请求头。登录凭证和 401 处理由业务决定。HTTP 错误可读取
+  `error.status`。
+- 默认中文。切换语言后，页面和后续请求同步更新，刷新后保留选择。
+
 ## 移动端工作流
 
 ```bash
@@ -85,6 +97,8 @@ src/
 ## 代码质量
 
 ```bash
+pnpm test
+pnpm type-check
 pnpm lint
 pnpm lint:fix
 pnpm format
@@ -103,5 +117,5 @@ pnpm build
 
 ## 平台要求
 
-- **iOS**：macOS + Xcode
+- **iOS**：macOS + Xcode，默认的 `pnpm ios:add` 流程还需要 CocoaPods。
 - **Android**：Android Studio + SDK + Java

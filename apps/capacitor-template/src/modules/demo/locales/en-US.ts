@@ -76,6 +76,13 @@ export default {
     },
     description: 'Small mobile interactions showing i18n, Pinia state, and API layering.',
     http: {
+      tasks: {
+        shell: 'Set up the mobile app',
+        layout: 'Check safe areas and scrolling on device',
+        native: 'Add a native feature',
+        sync: 'Sync iOS and Android projects',
+      },
+      states: { done: 'Done', active: 'In progress', pending: 'Pending' },
       action: 'Send Request',
       loading: 'Requesting...',
       owner: 'Owner',

@@ -1,6 +1,6 @@
 export interface DemoTask {
   id: number;
-  name: string;
+  nameKey: string;
   owner: string;
   status: string;
 }

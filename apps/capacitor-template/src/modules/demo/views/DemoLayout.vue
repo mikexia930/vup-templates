@@ -6,7 +6,7 @@ import DemoRuntime from '../components/DemoRuntime.vue';
 import DemoStructure from '../components/DemoStructure.vue';
 import { useDemoRuntimeStore } from '../stores/useDemoRuntimeStore';
 
-const { locale, t } = useI18n();
+const { t } = useI18n();
 const demoRuntimeStore = useDemoRuntimeStore();
 const isDrawerOpen = ref(false);
 
@@ -18,10 +18,6 @@ const navigationItems = [
   { id: 'runtime', labelKey: 'runtime' },
 ] as const;
 
-onMounted(() => {
-  locale.value = demoRuntimeStore.demoLanguage;
-});
-
 function closeDrawer() {
   isDrawerOpen.value = false;
 }
@@ -29,13 +25,13 @@ function closeDrawer() {
 
 <template>
   <main
-    class="bg-neutral-1 text-neutral-9 h-[100dvh] min-h-screen overflow-x-hidden overflow-y-auto [-webkit-overflow-scrolling:touch]"
+    class="bg-neutral-1 text-neutral-9 h-[100dvh] min-h-screen overflow-x-hidden overflow-y-auto pb-[env(safe-area-inset-bottom,0px)] [-webkit-overflow-scrolling:touch]"
   >
     <header
-      class="border-neutral-3 bg-neutral-1/95 sticky top-0 z-10 border-b backdrop-blur-md backdrop-saturate-150"
+      class="border-neutral-3 bg-neutral-1/95 sticky top-0 z-10 border-b pt-[env(safe-area-inset-top,0px)] backdrop-blur-md backdrop-saturate-150"
     >
       <div
-        class="mx-auto flex min-h-[72px] w-[min(100%,1200px)] items-center gap-[20px] px-[max(24px,env(safe-area-inset-left,0px))] pt-[env(safe-area-inset-top,0px)] max-[840px]:min-h-[64px] max-[840px]:px-[max(16px,env(safe-area-inset-left,0px))] max-[520px]:gap-[12px]"
+        class="mx-auto flex min-h-[72px] w-[min(100%,1200px)] items-center gap-[20px] px-[max(24px,env(safe-area-inset-left,0px))] max-[840px]:min-h-[64px] max-[840px]:px-[max(16px,env(safe-area-inset-left,0px))] max-[520px]:gap-[12px]"
       >
         <div class="mr-auto flex min-w-0 items-center">
           <strong
@@ -91,13 +87,11 @@ function closeDrawer() {
         :active-tab="demoRuntimeStore.activeTab"
         :counter="demoRuntimeStore.counter"
         :counter-history="demoRuntimeStore.counterHistory"
-        :demo-language="demoRuntimeStore.demoLanguage"
         :is-requesting="demoRuntimeStore.isRequesting"
         :task-response="demoRuntimeStore.taskResponse"
         @load-tasks="demoRuntimeStore.loadTasks"
         @reset-counter="demoRuntimeStore.resetCounter"
         @set-active-tab="demoRuntimeStore.setActiveTab"
-        @set-language="demoRuntimeStore.setLanguage"
         @update-counter="demoRuntimeStore.updateCounter"
       />
     </div>
