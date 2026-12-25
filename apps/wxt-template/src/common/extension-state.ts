@@ -5,26 +5,33 @@ export interface ExtensionSettings {
   enableNotifications: boolean;
 }
 
-const defaultSettings: ExtensionSettings = {
+export const defaultSettings: ExtensionSettings = {
   enableBadge: true,
   enableNotifications: true,
 };
 
 export async function getExtensionSettings(): Promise<ExtensionSettings> {
   const result = await browser.storage.local.get('settings');
+  const settings = result.settings as Partial<ExtensionSettings> | undefined;
   return {
-    ...defaultSettings,
-    ...(result.settings as Partial<ExtensionSettings> | undefined),
+    enableBadge:
+      typeof settings?.enableBadge === 'boolean'
+        ? settings.enableBadge
+        : defaultSettings.enableBadge,
+    enableNotifications:
+      typeof settings?.enableNotifications === 'boolean'
+        ? settings.enableNotifications
+        : defaultSettings.enableNotifications,
   };
 }
 
 export async function saveExtensionSettings(settings: ExtensionSettings) {
-  await browser.storage.local.set({ settings });
+  await browser.storage.local.set({ settings: { ...settings } });
 }
 
 export async function getFeatureEnabled(): Promise<boolean> {
   const result = await browser.storage.local.get('featureEnabled');
-  return Boolean(result.featureEnabled);
+  return result.featureEnabled === true;
 }
 
 export async function setFeatureEnabled(featureEnabled: boolean) {
