@@ -10,12 +10,13 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
+    "test": "node --test",
     "type-check": "vue-tsc --noEmit",
     "preview": "vite preview",
-    "lint": "eslint src/ --ext .vue,.ts,.js",
-    "lint:fix": "eslint src/ --ext .vue,.ts,.js --fix",
-    "format": "prettier --write \"src/**/*.{js,ts,vue,json,css,scss}\"",
-    "format:check": "prettier --check \"src/**/*.{js,ts,vue,json,css,scss}\""
+    "lint": "eslint src/ test/ --ext .vue,.ts,.js,.mjs",
+    "lint:fix": "eslint src/ test/ --ext .vue,.ts,.js,.mjs --fix",
+    "format": "prettier --write \"{src,test}/**/*.{js,mjs,ts,vue,json,css,scss}\"",
+    "format:check": "prettier --check \"{src,test}/**/*.{js,mjs,ts,vue,json,css,scss}\""
   },
   "dependencies": {
     "qiankun": "^2.10.6",

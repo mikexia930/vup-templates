@@ -95,7 +95,7 @@ import '@_shared/assets/styles/tailwind.scss';
 | **nuxt-template**      | Nuxt 4 + Vue 3 + TypeScript    | 全栈应用、SEO 友好网站、博客         | [查看文档](./apps/nuxt-template/README.md)      |
 | **vitepress-template** | VitePress + Vue 3 + Markdown   | 文档网站、技术博客、产品介绍         | [查看文档](./apps/vitepress-template/README.md) |
 | **nest-template**      | NestJS + TypeScript + TypeORM  | API 服务、微服务、企业级后端         | [查看文档](./apps/nest-template/README.md)      |
-| **qiankun-template**   | Qiankun + Vue 3 + Vite         | 微前端应用、子应用模板               | [查看文档](./apps/qiankun-template/README.md)   |
+| **qiankun-template**   | Qiankun + Vue 3 + Vite         | 微前端基座，可独立运行               | [查看文档](./apps/qiankun-template/README.md)   |
 | **uniapp-template**    | UniApp + Vue 3 + TypeScript    | 移动应用、小程序、H5 应用            | [查看文档](./apps/uniapp-template/README.md)    |
 | **capacitor-template** | Capacitor + Vue 3 + TypeScript | iOS、Android 应用与 Web 预览         | [查看文档](./apps/capacitor-template/README.md) |
 | **electron-template**  | Electron + Vue 3 + Vite        | 桌面应用                             | [查看文档](./apps/electron-template/README.md)  |
