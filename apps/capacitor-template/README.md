@@ -6,8 +6,9 @@
 
 ## 快速开始
 
-在工作区根目录运行 `pnpm install`，进入应用目录执行 `pnpm dev`。默认端口为
-`9305`。
+在工作区根目录运行 `pnpm install`，进入应用目录执行 `pnpm dev`。默认在本机的
+`9305` 端口预览。需要同一局域网内的手机访问时，使用
+`pnpm dev --host`，打开终端显示的网络地址。
 
 在浏览器预览时，平台显示 Web。调整窗口大小，确认视口尺寸同步变化。切换语言并刷新，页面应保留上次选择。
 
@@ -16,8 +17,8 @@
 - `src/router/routes.ts` 将 `/` 重定向到 `/demo`，通过
   `src/modules/demo/index.ts` 加载 `views/DemoPage.vue`。
 - 页面用 `Capacitor.getPlatform()` 和 `Capacitor.isNativePlatform()`
-  识别运行环境。视口尺寸由页面自己维护。中英文文案放在模块的 `locales/` 下，由
-  `src/locales/` 自动加载。
+  识别运行环境。视口尺寸由页面自己维护。中英文文案分别放在模块的
+  `locales/zh-CN.ts` 和 `locales/en-US.ts`，由 `src/locales/index.ts` 自动加载。
 - 替换首页时，让 `/` 直接加载业务首页，移除 `loadDemoPage` 导入和 `/demo`
   路由，再删除
   `src/modules/demo/`。保留兜底路由，确认访问旧地址后可以返回新首页。
@@ -58,8 +59,9 @@ pnpm ios
 pnpm android
 ```
 
-首次添加目标平台后，使用对应的构建命令将 Web 资源同步到原生工程，在 Xcode 或 Android
-Studio 中运行。确认首页显示 iOS 或 Android，运行方式为原生 WebView。旋转设备，检查横竖屏下的安全区域和视口尺寸。
+首次添加平台后，`pnpm ios:build` 或 `pnpm android:build` 将 Web 资源构建到
+`.output` 并同步到对应的原生工程。用 Xcode 或 Android
+Studio 编译运行。确认首页显示 iOS 或 Android，运行方式为原生 WebView。旋转设备，检查横竖屏下的安全区域和视口尺寸。
 
 ## 可选 UI
 
@@ -85,7 +87,7 @@ pnpm build
 - [Ionic Vue](https://ionicframework.com/docs/vue/overview)
 - [Vue 3](https://vuejs.org/)
 - [Vue i18n](https://vue-i18n.intlify.dev/)
-- Mock 接入参考：`vup example mock`（[examples/mock](../../examples/mock/README.md)）
+- 需要模拟请求时，在工作区根目录执行 `vup example add mock` 查看 MSW 示例。
 
 ## 平台要求
 

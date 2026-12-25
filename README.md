@@ -97,7 +97,7 @@ import '@_shared/assets/styles/tailwind.scss';
 | **nest-template**      | NestJS + TypeScript + TypeORM  | API 服务、微服务、企业级后端         | [查看文档](./apps/nest-template/README.md)      |
 | **qiankun-template**   | Qiankun + Vue 3 + Vite         | 微前端应用、子应用模板               | [查看文档](./apps/qiankun-template/README.md)   |
 | **uniapp-template**    | UniApp + Vue 3 + TypeScript    | 移动应用、小程序、H5 应用            | [查看文档](./apps/uniapp-template/README.md)    |
-| **capacitor-template** | Capacitor + Vue 3 + TypeScript | 混合移动应用、桌面应用               | [查看文档](./apps/capacitor-template/README.md) |
+| **capacitor-template** | Capacitor + Vue 3 + TypeScript | iOS、Android 应用与 Web 预览         | [查看文档](./apps/capacitor-template/README.md) |
 | **electron-template**  | Electron + Vue 3 + Vite        | 桌面应用                             | [查看文档](./apps/electron-template/README.md)  |
 | **wxt-template**       | WXT + Vue 3 + TypeScript       | Chrome 扩展、Firefox 插件、Edge 扩展 | [查看文档](./apps/wxt-template/README.md)       |
 | **cli-template**       | Node.js CLI                    | 命令行工具模板                       | [查看文档](./apps/cli-template/README.md)       |
@@ -181,7 +181,7 @@ vup package add http  # 选择 @vup/http
 ## 🧪 Mock / 内置示例接口
 
 应用默认不启用 MSW。Nuxt 通过 `src/server/api/`
-提供示例接口。Electron 通过预加载接口读取桌面运行时信息。Vue 和 Capacitor 在 Demo 模块中提供演示数据。
+提供示例接口。Vue 在 Demo 模块中提供演示数据。Electron 通过预加载接口读取桌面运行时信息，Capacitor 直接读取平台、运行方式和视口尺寸。
 
 需要模拟真实请求时，运行 `vup example add mock`，参考
 [MSW 示例](./examples/mock/README.md)。将处理函数放在使用方项目内，仅在开发环境启动拦截。
