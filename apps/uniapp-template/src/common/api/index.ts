@@ -6,5 +6,5 @@ export const http = createHttpClient({
   getLocale: getCurrentLocale,
 });
 
-export type { ApiResponse, HttpRequestConfig } from '@/libs/http';
+export type { HttpRequestConfig } from '@/libs/http';
 export { HttpError } from '@/libs/http';

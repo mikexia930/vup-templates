@@ -32,9 +32,8 @@ globalThis.uni = {
 };
 const { http } = await vite.ssrLoadModule('/src/common/api/index.ts');
 const { switchLanguage, getCurrentLocale } = await vite.ssrLoadModule('/src/locales/index.ts');
-const { createHttpClient } = await vite.ssrLoadModule('/src/libs/http/index.ts');
 
-function respond(statusCode = 200, data = { code: 0, data: 'ok' }) {
+function respond(statusCode = 200, data = 'ok') {
   const calls = [];
   globalThis.uni.request = (options) => {
     calls.push(options);
@@ -57,27 +56,45 @@ test('默认请求保留接口前缀和当前语言，401 不读取或删除登�
   assert.equal(calls[1].header['Accept-Language'], 'en-US');
 });
 
-test('显式鉴权可用，调用方设置的请求头不分大小写优先', async () => {
+test('普通对象、数组、文本和业务响应均原样返回', async () => {
+  for (const body of [{ id: 17 }, [{ id: 17 }], 'ok', { code: 0, data: { id: 17 } }]) {
+    respond(200, body);
+    assert.deepEqual(await http.get('/tasks'), body);
+  }
+});
+
+test('业务字段 code 不决定 HTTP 成败，不丢失同级字段', async () => {
+  for (const code of [0, 200, 401]) {
+    const body = { code, name: 'category' };
+    respond(200, body);
+    assert.deepEqual(await http.get('/category'), body);
+  }
+});
+
+test('GET 查询参数、写入数据和超时传给 uni.request，调用方请求头优先', async () => {
   const calls = respond();
-  const client = createHttpClient({ getAccessToken: () => 'test', getLocale: () => 'zh-CN' });
-  await client.get('/tasks');
-  assert.equal(calls[0].header.Authorization, 'Bearer test');
   const header = { authorization: 'Custom', 'accept-language': 'fr', 'content-type': 'text/plain' };
-  await client.post('/tasks', 'body', { header });
+  await http.get('/tasks', { params: { page: 2 } });
+  await http.post('/tasks', 'body', { header, timeout: 3000 });
+  assert.deepEqual(calls[0].data, { page: 2 });
+  assert.equal(calls[0].timeout, 15000);
+  assert.equal(calls[1].method, 'POST');
+  assert.equal(calls[1].data, 'body');
+  assert.equal(calls[1].timeout, 3000);
   assert.deepEqual(calls[1].header, header);
-  await client.get('/tasks', { skipAuth: true });
-  assert.equal(calls[2].header.Authorization, undefined);
 });
 
-test('两个页面同时读取同一资源时默认互不取消', async () => {
-  respond();
-  assert.deepEqual(await Promise.all([http.get('/tasks'), http.get('/tasks')]), ['ok', 'ok']);
+test('并行读取和同名二进制写入都不会自动取消或合并', async () => {
+  const calls = respond();
+  const write = (n) => http.put('/save', new Uint8Array([n]).buffer, { cancelKey: 'save' });
+  await Promise.all([http.get('/tasks'), http.get('/tasks'), write(1), write(2)]);
+  assert.equal(calls.length, 4);
+  assert.deepEqual([...new Uint8Array(calls[3].data)], [2]);
 });
 
-test('按页面取消同名并行请求和无 key 的写入，不影响其他页面', async () => {
+test('按页面取消同名请求和无 key 的写入，不影响其他页面', async () => {
   respond();
-  const load = (cancelScope) =>
-    http.get('/tasks', { mode: 'parallel', cancelKey: 'list', cancelScope });
+  const load = (cancelScope) => http.get('/tasks', { cancelKey: 'list', cancelScope });
   const results = Promise.allSettled([
     load('left'),
     load('left'),
@@ -90,66 +107,40 @@ test('按页面取消同名并行请求和无 key 的写入，不影响其他页
   assert.equal(settled[3].value, 'ok');
 });
 
-test('显式 takeLatest 只保留最后一次搜索，takeFirst 忽略重复提交', async () => {
-  const calls = respond();
-  const search = (q) =>
-    http.get('/search', { params: { q }, mode: 'takeLatest', cancelKey: 'search' });
-  const first = search('a');
-  const last = search('ab');
-  await assert.rejects(first, http.isCanceled);
-  assert.equal(await last, 'ok');
-  const save = () => http.post('/save', {}, { mode: 'takeFirst' });
-  const pending = save();
-  await assert.rejects(save(), http.isCanceled);
-  assert.equal(await pending, 'ok');
-  assert.equal(calls.length, 3);
+test('主动取消后，即使平台没有回调或稍后返回成功，请求也只以取消结束', async () => {
+  let pending;
+  let aborted = false;
+  globalThis.uni.request = (options) => {
+    pending = options;
+    return {
+      abort() {
+        aborted = true;
+      },
+    };
+  };
+  const result = http.get('/tasks', { cancelKey: 'list' });
+  http.cancel('list');
+  pending.success({ statusCode: 200, data: 'late' });
+  await assert.rejects(result, http.isCanceled);
+  assert.equal(aborted, true);
 });
 
-test('HEAD、204 和 205 成功时无需响应体，普通响应仍按约定校验', async () => {
+test('HEAD、204 和 205 成功时返回 undefined，普通空字符串保留', async () => {
   for (const status of [204, 205]) {
     respond(status, '');
     assert.equal(await http.delete('/tasks/1'), undefined);
   }
   respond(200, '');
   assert.equal(await http.request({ method: 'HEAD', url: '/tasks' }), undefined);
-  await assert.rejects(http.get('/tasks'), /ApiResponse/);
+  assert.equal(await http.get('/tasks'), '');
 });
 
-test('silent 只关闭业务错误提示，不吞掉异常', async () => {
-  respond(200, { code: 4, message: 'rejected' });
-  const messages = [];
-  const client = createHttpClient({ onBusinessError: (_, message) => messages.push(message) });
-  await assert.rejects(client.get('/tasks', { silent: true }), /rejected/);
-  assert.deepEqual(messages, []);
-  await assert.rejects(client.get('/tasks'), /rejected/);
-  assert.deepEqual(messages, ['rejected']);
-});
-
-test('平台未回调 abort 时也能取消，迟到的响应不触发 401 钩子', async () => {
-  const calls = [];
-  let unauthorized = 0;
-  globalThis.uni.request = (options) => {
-    calls.push(options);
-    return { abort() {} };
-  };
-  const client = createHttpClient({ onUnauthorized: () => unauthorized++ });
-  const result = client.get('/tasks', { cancelKey: 'list' });
-  client.cancel('list');
-  calls[0].success({ statusCode: 401 });
-  await assert.rejects(result, client.isCanceled);
-  assert.equal(unauthorized, 0);
-});
-
-test('主动配置登录后，401 仍会通知业务', async () => {
-  respond(401);
-  let status;
-  const client = createHttpClient({
-    onUnauthorized: (error) => {
-      status = error.status;
-    },
-  });
-  await assert.rejects(client.get('/me'), { status: 401 });
-  assert.equal(status, 401);
+test('HTTP 错误保留状态和响应体，网络超时和主动取消可区分', async () => {
+  const response = { message: 'busy' };
+  respond(503, response);
+  await assert.rejects(http.get('/tasks'), { status: 503, response });
+  globalThis.uni.request = ({ fail }) => fail({ errMsg: 'request:fail timeout' });
+  await assert.rejects(http.get('/tasks'), { timeout: true, canceled: false });
 });
 
 test('单个任务中止失败不阻止页面清理其他请求', async () => {

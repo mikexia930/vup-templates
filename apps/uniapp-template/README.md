@@ -77,44 +77,29 @@ pnpm build:h5:ssr
 
 ## HTTP 请求
 
-业务接口放在 `src/modules/<name>/api/`，复用 `src/common/api/index.ts` 中的
-`http`。底层使用应用内 `src/libs/http` 提供的 `uni.request` 封装。
-
-在应用的 `.env.local` 中设置
-`VITE_API_BASE_URL=https://api.example.com/v1`，然后重新启动或构建。此时
-`http.get('/tasks')` 请求
-`https://api.example.com/v1/tasks`。传完整地址会跳过前缀。H5 可以使用同源路径，小程序和 App 请使用完整地址并配置目标平台允许的域名。
-
-- `Accept-Language` 跟随当前界面语言。调用方可用 `header` 覆盖默认请求头。
-- 普通成功响应按 `{ code, data, message }` 解析，`code === 0` 时返回
-  `data`。接口格式不同，可在创建实例时调整 `isSuccessCode` 或用
-  `strictResponse: false` 接收非标准响应。
-- 成功的 HEAD 请求和 204、205 响应返回 `undefined`。HTTP 错误保留
-  `error.status`。
-- 默认不读写登录凭证，也不自动弹出提示。需要鉴权时，在应用实例配置
-  `getAccessToken` 和 `onUnauthorized`。错误提示可由页面处理，也可配置
-  `onResponseError` 和 `onBusinessError`。`silent` 跳过错误提示，仍会返回失败。
-
-### 并发与取消
-
-请求默认并行。搜索时若只保留最后一次结果，使用 `takeLatest` 和固定的
-`cancelKey`。用 `cancelScope` 标记同一页面的请求，离开页面时只取消这一组。
+业务接口放在 `src/modules/<name>/api/`，复用 `src/common/api` 的
+`http`。在应用的 `.env.local` 设置
+`VITE_API_BASE_URL=https://api.example.com/v1`，重启开发服务。
 
 ```ts
-import { onUnload } from '@dcloudio/uni-app';
 import { http } from '@/common/api';
 
-function search(keyword: string) {
-  return http.get('/search', {
-    params: { keyword },
-    mode: 'takeLatest',
-    cancelKey: 'home-search',
-    cancelScope: 'home',
+export function listTasks(page: number) {
+  return http.get<{ id: number; title: string }[]>('/tasks', {
+    params: { page },
   });
 }
-
-onUnload(() => http.cancelAll('home'));
 ```
 
-需要忽略重复提交时使用 `takeFirst`。两种策略都可通过 `http.isCanceled(error)`
-识别取消。仅指定 `cancelKey` 不会自动取消请求。
+- 相对路径保留接口前缀，完整地址直接使用。H5 可用同源路径，小程序和 App 使用完整地址。
+- 请求头 `Accept-Language` 跟随界面语言，单次请求可用 `header`
+  覆盖。默认超时 15 秒，`timeout` 单位为毫秒。
+- HTTP 2xx 原样返回 `uni.request` 的 `res.data`。例如 `{ code, data }`
+  会完整保留。HEAD、204 和 205 成功时返回 `undefined`。HTTP 错误保留
+  `error.status` 和 `error.response`。
+- 业务模块按接口约定处理业务码、登录、错误提示和重复提交。请求默认并行，设置
+  `cancelKey` 不会自动取消请求。
+- 调用 `http.cancel(key)` 取消同名请求，或用 `cancelScope`
+  分组，在页面卸载时调用
+  `http.cancelAll(scope)`。不传范围会取消当前实例的全部请求。用
+  `http.isCanceled(error)` 识别取消。
