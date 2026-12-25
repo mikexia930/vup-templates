@@ -147,9 +147,9 @@ importers:
         version: 0.25.12
 
   apps/component-template:
-    dependencies:
+    devDependencies:
       vue:
-        specifier: ^3.0.0
+        specifier: 'catalog:'
         version: 3.5.27(typescript@5.9.3)
 
   apps/electron-template:
