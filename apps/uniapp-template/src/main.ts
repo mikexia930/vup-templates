@@ -9,6 +9,14 @@ export function createApp() {
   app.use(createPinia());
   app.use(i18n);
 
+  // #ifdef H5
+  if (typeof document !== 'undefined') {
+    watchEffect(() => {
+      document.documentElement.lang = i18n.global.locale.value;
+    });
+  }
+  // #endif
+
   return {
     app,
   };

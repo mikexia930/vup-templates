@@ -37,20 +37,6 @@ function createAutoCancelKey(config: HttpRequestConfig) {
   return `${method}:${url}:${payloadStr}`;
 }
 
-function resolveRequestMode(config: HttpRequestConfig): NonNullable<HttpRequestConfig['mode']> {
-  if (config.mode) return config.mode;
-  return normalizeMethod(config.method) === 'GET' ? 'takeLatest' : 'parallel';
-}
-
-function normalizeCancelKey(
-  config: HttpRequestConfig,
-  mode: NonNullable<HttpRequestConfig['mode']>
-): string | undefined {
-  if (config.cancelKey) return config.cancelKey;
-  if (mode !== 'parallel') return createAutoCancelKey(config);
-  return undefined;
-}
-
 function isApiResponseShape<T>(payload: unknown): payload is ApiResponse<T> {
   return (
     typeof payload === 'object' &&
@@ -65,7 +51,7 @@ function unwrapResponseData<T>(
   isSuccessCode: (code: number) => boolean,
   strictResponse: boolean,
   onBusinessError?: (error: Error, message: string) => void
-): T {
+): T | undefined {
   if (!isApiResponseShape<T>(payload)) {
     if (strictResponse) {
       throw new Error('响应结构不符合 ApiResponse 约定，请检查后端返回格式或关闭 strictResponse');
@@ -80,19 +66,16 @@ function unwrapResponseData<T>(
     throw businessError;
   }
 
-  return payload.data as T;
+  return payload.data;
 }
 
 // ---------- 内部状态 ----------
 
-interface PendingRequestMeta {
-  key: string;
-  scope?: string;
-  task: UniApp.RequestTask;
-  silentCancel: boolean;
+interface PendingRequest {
+  key: string | undefined;
+  scope: string | undefined;
+  abort: () => void;
 }
-
-// ---------- 工厂函数 ----------
 
 export function createHttpClient(options: CreateHttpClientOptions = {}): HttpClient {
   const {
@@ -108,37 +91,19 @@ export function createHttpClient(options: CreateHttpClientOptions = {}): HttpCli
     strictResponse = true,
   } = options;
 
-  const pendingMap = new Map<string, PendingRequestMeta>();
-
-  function clearPending(key: string, task?: UniApp.RequestTask) {
-    const current = pendingMap.get(key);
-    if (!current) return;
-    if (task && current.task !== task) return; // 避免旧请求误删新映射
-    pendingMap.delete(key);
-  }
+  // 同一页面或同一 key 下可能同时有多个请求。
+  const pending = new Set<PendingRequest>();
 
   function cancel(key: string) {
-    const pending = pendingMap.get(key);
-    if (!pending) return;
-    try {
-      pending.task.abort();
-    } catch {
-      // ignore
+    for (const item of pending) {
+      if (item.key === key) item.abort();
     }
-    pendingMap.delete(key);
   }
 
   function cancelAll(scope?: string) {
-    pendingMap.forEach((pending, key) => {
-      if (!scope || pending.scope === scope) {
-        try {
-          pending.task.abort();
-        } catch {
-          // ignore
-        }
-        pendingMap.delete(key);
-      }
-    });
+    for (const item of pending) {
+      if (scope === undefined || item.scope === scope) item.abort();
+    }
   }
 
   function isCanceled(error: unknown): boolean {
@@ -146,128 +111,119 @@ export function createHttpClient(options: CreateHttpClientOptions = {}): HttpCli
   }
 
   function buildHeaders(config: HttpRequestConfig): Record<string, string> {
-    const merged: Record<string, string> = {
-      'Content-Type': 'application/json',
-      ...defaultHeaders,
-      ...(config.header ?? {}),
-    };
-
-    if (!config.skipAuth) {
-      const token = getAccessToken?.();
-      if (token) merged.Authorization = `Bearer ${token}`;
+    const headers: Record<string, string> = {};
+    const names = new Map<string, string>();
+    for (const [key, value] of Object.entries({ ...defaultHeaders, ...config.header })) {
+      const name = key.toLowerCase();
+      const previous = names.get(name);
+      if (previous) delete headers[previous];
+      names.set(name, key);
+      headers[key] = value;
     }
 
-    const locale = getLocale?.();
-    if (locale && !merged['Accept-Language']) merged['Accept-Language'] = locale;
-
-    return merged;
+    if (!names.has('content-type')) headers['Content-Type'] = 'application/json';
+    if (!config.skipAuth && !names.has('authorization')) {
+      const token = getAccessToken?.();
+      if (token) headers.Authorization = `Bearer ${token}`;
+    }
+    if (!names.has('accept-language')) {
+      const locale = getLocale?.();
+      if (locale) headers['Accept-Language'] = locale;
+    }
+    return headers;
   }
 
-  /**
-   * 核心请求方法
-   */
-  function request<T = unknown>(rawConfig: HttpRequestConfig): Promise<T> {
-    return new Promise<T>((resolve, reject) => {
-      const config: HttpRequestConfig = { ...rawConfig };
+  function request<T = unknown>(config: HttpRequestConfig): Promise<T | undefined> {
+    return new Promise<T | undefined>((resolve, reject) => {
       const method = normalizeMethod(config.method);
-      config.method = method;
+      const mode = config.mode ?? 'parallel';
+      const key =
+        config.cancelKey || (mode === 'parallel' ? undefined : createAutoCancelKey(config));
 
-      const mode = resolveRequestMode(config);
-      const cancelKey = normalizeCancelKey(config, mode);
-
-      // takeLatest: 取消同 key 旧请求
-      if (cancelKey && mode === 'takeLatest') cancel(cancelKey);
-
-      // takeFirst: 已有进行中请求则直接拒绝（视为被取消）
-      if (cancelKey && mode === 'takeFirst' && pendingMap.has(cancelKey)) {
-        const error = new HttpError('请求被忽略（takeFirst 模式下已有同 key 请求）', {
-          canceled: true,
-          config,
-        });
-        // 静默处理：takeFirst 取消默认不上报
-        return reject(error);
+      if (key && mode === 'takeLatest') cancel(key);
+      if (key && mode === 'takeFirst' && Array.from(pending).some((item) => item.key === key)) {
+        return reject(new HttpError('同一请求正在进行中', { canceled: true, config }));
       }
 
-      const finalUrl = joinUrl(baseURL, config.url ?? '');
-      const finalHeader = buildHeaders(config);
-
-      // GET 请求把 params 合并进 data（uni.request GET 时 data 自动转 query）
-      const finalData =
+      const url = joinUrl(baseURL, config.url ?? '');
+      const header = buildHeaders(config);
+      const data =
         method === 'GET' ? (config.params ?? config.data) : (config.data ?? config.params);
 
-      const task = uni.request({
-        url: finalUrl,
-        method,
-        ...(finalData !== undefined && { data: finalData as string | AnyObject | ArrayBuffer }),
-        header: finalHeader,
-        timeout: config.timeout ?? timeout,
-        ...(config.dataType !== undefined && { dataType: config.dataType }),
-        ...(config.responseType !== undefined && { responseType: config.responseType }),
-        success: (res) => {
-          if (cancelKey) clearPending(cancelKey, task);
-
-          const status = res.statusCode;
-
-          // HTTP 状态码非 2xx
-          if (status < 200 || status >= 300) {
-            const message = `HTTP ${status}`;
-            const error = new HttpError(message, {
-              status,
-              response: res.data,
-              config,
-            });
-
-            if (status === 401) onUnauthorized?.(error);
-            if (!config.silent) onResponseError?.(error, message);
-            return reject(error);
-          }
-
-          // 2xx 走业务码解包
+      // 先结束本地请求，再通知平台中止，忽略迟到的回调。
+      let task: UniApp.RequestTask;
+      const item: PendingRequest = {
+        key,
+        scope: config.cancelScope,
+        abort() {
+          fail({ errMsg: 'request:fail abort' });
           try {
-            const data = unwrapResponseData<T>(
+            task.abort();
+          } catch {
+            // 平台任务可能已结束，继续取消其他请求。
+          }
+        },
+      };
+
+      function fail(err: { errMsg?: string }) {
+        if (!pending.delete(item)) return;
+        const message = err.errMsg ?? '请求失败';
+        const canceled = /abort/i.test(message);
+        const timedOut = /timeout/i.test(message);
+        const error = new HttpError(canceled ? '请求已取消' : timedOut ? '请求超时' : message, {
+          canceled,
+          timeout: timedOut,
+          raw: err,
+          config,
+        });
+        reject(error);
+        if (!config.silent && (!canceled || config.silentCancel === false)) {
+          onResponseError?.(error, error.message);
+        }
+      }
+
+      function success(res: UniApp.RequestSuccessCallbackResult) {
+        if (!pending.delete(item)) return;
+        const status = res.statusCode;
+        if (status < 200 || status >= 300) {
+          const error = new HttpError(`HTTP ${status}`, { status, response: res.data, config });
+          reject(error);
+          if (status === 401) onUnauthorized?.(error);
+          if (!config.silent) onResponseError?.(error, error.message);
+          return;
+        }
+
+        if (method === 'HEAD' || status === 204 || status === 205) return resolve(undefined);
+        try {
+          resolve(
+            unwrapResponseData<T>(
               res.data,
               isSuccessCode,
               strictResponse,
-              onBusinessError
-            );
-            resolve(data);
-          } catch (e) {
-            // 业务错误已通过 onBusinessError 回调，这里不再重复 onResponseError
-            reject(e);
-          }
-        },
-        fail: (err) => {
-          if (cancelKey) clearPending(cancelKey, task);
-
-          const errMsg = err?.errMsg ?? '请求失败';
-          const isAbort = /abort/i.test(errMsg);
-          const isTimeout = /timeout/i.test(errMsg);
-
-          const error = new HttpError(isAbort ? '请求已取消' : isTimeout ? '请求超时' : errMsg, {
-            canceled: isAbort,
-            timeout: isTimeout,
-            raw: err,
-            config,
-          });
-
-          // 取消的请求默认静默
-          const silentCancel = config.silentCancel ?? true;
-          if (isAbort && silentCancel) return reject(error);
-
-          if (!config.silent) onResponseError?.(error, error.message);
+              config.silent ? undefined : onBusinessError
+            )
+          );
+        } catch (error) {
           reject(error);
-        },
-      });
+        }
+      }
 
-      // 注册到 pending map（用于 cancel）
-      if (cancelKey) {
-        const meta: PendingRequestMeta = {
-          key: cancelKey,
-          task,
-          silentCancel: config.silentCancel ?? true,
-        };
-        if (config.cancelScope) meta.scope = config.cancelScope;
-        pendingMap.set(cancelKey, meta);
+      pending.add(item);
+      try {
+        task = uni.request({
+          url,
+          method,
+          header,
+          ...(data !== undefined && { data: data as string | AnyObject | ArrayBuffer }),
+          timeout: config.timeout ?? timeout,
+          ...(config.dataType !== undefined && { dataType: config.dataType }),
+          ...(config.responseType !== undefined && { responseType: config.responseType }),
+          success,
+          fail,
+        });
+      } catch (error) {
+        pending.delete(item);
+        reject(error);
       }
     });
   }

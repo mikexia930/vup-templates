@@ -2,7 +2,6 @@
  * HTTP 抽象层类型定义
  *
  * 模板自包含：基于 uni.request 实现，无需额外依赖。
- * 接口与 @vup/http 对齐，运行时只使用 uni.request。
  */
 
 export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'DELETE' | 'OPTIONS' | 'HEAD';
@@ -41,7 +40,7 @@ export interface CreateHttpClientOptions {
    */
   headers?: Record<string, string>;
   /**
-   * 获取 token 的回调。返回值会自动注入 Authorization 请求头。
+   * 获取 token 的回调。未设置 Authorization 请求头时使用。
    */
   getAccessToken?: () => string | null | undefined;
   /**
@@ -106,7 +105,7 @@ export interface HttpRequestConfig {
    */
   skipAuth?: boolean;
   /**
-   * 跳过全局错误回调（业务自行处理错误时使用）。
+   * 跳过请求和业务错误提示，不影响显式配置的 401 处理。
    */
   silent?: boolean;
   /**
@@ -115,14 +114,12 @@ export interface HttpRequestConfig {
    * - takeLatest: 新请求发起前取消同 key 旧请求
    * - takeFirst: 存在同 key 进行中请求时，忽略新请求
    *
-   * 默认策略：
-   * - GET 请求默认 takeLatest（更适合查询类场景）
-   * - 非 GET 请求默认 parallel（避免写操作被误取消）
+   * 默认并行。需要取消上一次搜索时使用 takeLatest 和固定的 cancelKey。
    */
   mode?: 'parallel' | 'takeLatest' | 'takeFirst';
   /**
    * 请求取消唯一 key。相同 key 可被 cancel(key) 取消。
-   * 不传时按 method+url+params 自动生成。
+   * takeLatest 和 takeFirst 未指定 key 时，按方法、地址和参数生成。
    */
   cancelKey?: string;
   /**
@@ -180,20 +177,23 @@ export interface HttpClient {
   /** 判断错误是否为「被取消」 */
   isCanceled: (error: unknown) => boolean;
 
-  request: <T = unknown>(config: HttpRequestConfig) => Promise<T>;
-  get: <T = unknown>(url: string, config?: Omit<HttpRequestConfig, 'url' | 'method'>) => Promise<T>;
+  request: <T = unknown>(config: HttpRequestConfig) => Promise<T | undefined>;
+  get: <T = unknown>(
+    url: string,
+    config?: Omit<HttpRequestConfig, 'url' | 'method'>
+  ) => Promise<T | undefined>;
   post: <T = unknown>(
     url: string,
     data?: unknown,
     config?: Omit<HttpRequestConfig, 'url' | 'method' | 'data'>
-  ) => Promise<T>;
+  ) => Promise<T | undefined>;
   put: <T = unknown>(
     url: string,
     data?: unknown,
     config?: Omit<HttpRequestConfig, 'url' | 'method' | 'data'>
-  ) => Promise<T>;
+  ) => Promise<T | undefined>;
   delete: <T = unknown>(
     url: string,
     config?: Omit<HttpRequestConfig, 'url' | 'method'>
-  ) => Promise<T>;
+  ) => Promise<T | undefined>;
 }

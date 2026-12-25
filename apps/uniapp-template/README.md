@@ -35,7 +35,15 @@ TypeScript 的跨平台应用开发模板，支持 H5、小程序、App 等多�
 
 ```bash
 pnpm install --ignore-workspace --frozen-lockfile
+pnpm test
 pnpm type-check
+```
+
+仅 H5 服务端渲染（SSR）需要额外准备。当前 uni-app 编译器会查找 Vuex，即使应用使用 Pinia。需要 SSR 时，在应用目录执行以下命令，普通 H5 和小程序可跳过。
+
+```bash
+pnpm add --ignore-workspace -D vuex@4.1.0
+pnpm build:h5:ssr
 ```
 
 ### 2. 启动开发服务器
@@ -127,7 +135,7 @@ uniapp-template/
 │   │       ├── stores/        # 模块 Pinia store
 │   │       └── locales/       # 模块 i18n（自动聚合）
 │   ├── common/                # 业务通用层
-│   │   └── api/               # HTTP 默认实例 + 业务策略
+│   │   └── api/               # HTTP 默认实例和语言设置
 │   │       └── index.ts
 │   ├── libs/                  # 基建抽象层
 │   │   └── http/              # 基于 uni.request 的 HTTP 封装
@@ -315,117 +323,50 @@ pnpm build:h5
 - 避免过深的组件嵌套
 - 使用条件编译优化代码
 
-## 🌐 HTTP 请求封装
+## 🌐 HTTP 请求
 
-基于 `uni.request` 的三层架构封装，**完整跨端**（H5 / 小程序 / App）。
+首页使用模块内的演示数据，启动不需要后端。业务接口放在
+`src/modules/<name>/api/`，复用 `src/common/api/index.ts` 中的
+`http`。底层使用应用内 `src/libs/http` 提供的 `uni.request` 封装。
 
-### 三层架构
+在应用的 `.env.local` 中设置
+`VITE_API_BASE_URL=https://api.example.com/v1`，然后重新启动或构建。此时
+`http.get('/tasks')` 请求
+`https://api.example.com/v1/tasks`。传完整地址会跳过前缀。H5 可以使用同源路径，小程序和 App 请使用完整地址并配置目标平台允许的域名。
 
-```
-业务调用
-  ↓
-modules/demo/api/template.ts        ← 接口函数（http.get / http.post）
-  ↓
-common/api/index.ts                  ← 业务策略层（默认 http 实例 + token / 错误提示）
-  ↓
-libs/http/                           ← 抽象层（uni.request 封装：拦截器 / 取消 / 类型）
-  ↓
-uni.request                          ← 跨端兼容
-```
+- `Accept-Language` 跟随当前界面语言。调用方可用 `header` 覆盖默认请求头。
+- 普通成功响应按 `{ code, data, message }` 解析，`code === 0` 时返回
+  `data`。接口格式不同，可在创建实例时调整 `isSuccessCode` 或用
+  `strictResponse: false` 接收非标准响应。
+- 成功的 HEAD 请求和 204、205 响应返回 `undefined`。HTTP 错误保留
+  `error.status`。
+- 默认不读写登录凭证，也不自动弹出提示。需要鉴权时，在应用实例配置
+  `getAccessToken` 和 `onUnauthorized`。错误提示可由页面处理，也可配置
+  `onResponseError` 和 `onBusinessError`。`silent` 跳过错误提示，仍会返回失败。
 
-### 已实现能力
+### 并发与取消
 
-- ✅ Promise 化 + 完整类型推导
-- ✅ 拦截器（请求注入 token / Accept-Language，响应业务码 unwrap）
-- ✅ HTTP 状态码错误处理（含 401 钩子）
-- ✅ 业务码统一处理（`{ code, data, message }`，code===0 成功）
-- ✅ 取消队列：`cancel(key)` / `cancelAll(scope)` / `isCanceled(err)`
-- ✅ 三种并发模式：
-  - `parallel`（非 GET 默认）：并行放行
-  - `takeLatest`（GET 默认）：新请求取消同 key 旧请求
-  - `takeFirst`：已有同 key 进行中则忽略新请求
-- ✅ `silent` 跳过全局错误回调
-- ✅ `skipAuth` 跳过 token 注入
-- ✅ 标准化错误对象 `HttpError`（含 `status / canceled / timeout / raw`）
-
-### 调用示例
+请求默认并行。搜索时若只保留最后一次结果，使用 `takeLatest` 和固定的
+`cancelKey`。用 `cancelScope` 标记同一页面的请求，离开页面时只取消这一组。
 
 ```ts
+import { onUnload } from '@dcloudio/uni-app';
 import { http } from '@/common/api';
 
-// 1. 简单调用
-interface UserInfo {
-  id: number;
-  name: string;
+function search(keyword: string) {
+  return http.get('/search', {
+    params: { keyword },
+    mode: 'takeLatest',
+    cancelKey: 'home-search',
+    cancelScope: 'home',
+  });
 }
-const user = await http.get<UserInfo>('/user/info');
 
-// 2. 带配置（登录跳过 token，自己处理错误）
-await http.post<LoginResult>(
-  '/auth/login',
-  { username, password },
-  {
-    skipAuth: true,
-    silent: true,
-  }
-);
-
-// 3. 取消重复请求（搜索框场景）
-const list = await http.get('/search', {
-  params: { keyword: 'xxx' },
-  cancelKey: 'search-list', // 同 key 旧请求被取消
-});
-
-// 4. 切页面取消所有请求
-import { http } from '@/common/api';
-onUnload(() => http.cancelAll('home-page'));
-
-// 5. 创建独立实例（如调用第三方 API）
-import { createHttpClient } from '@/libs/http';
-const thirdParty = createHttpClient({ baseURL: 'https://api.x.com' });
+onUnload(() => http.cancelAll('home'));
 ```
 
-### 模块内 API 组织约定
-
-demo 默认不依赖真实后端，也不默认接入 MSW。`modules/demo/api/template.ts`
-使用模块内测试数据模拟异步请求，保证 H5 / 小程序 / App 默认都能直接演示 Pinia
-loading、状态更新和模块 API 边界。
-
-真实项目接入后端时，把 demo API 函数体替换为 `http.get` / `http.post`
-即可；后端响应应符合 `ApiResponse` 约定：
-
-```ts
-interface ApiResponse<T> {
-  code: number;
-  data?: T;
-  message?: string | null;
-}
-```
-
-```
-modules/demo/
-├── api/
-│   └── template.ts        # 接口函数（按资源分文件）
-├── common/
-│   └── mock-data.ts       # demo 内部测试数据，不进入 src/common
-└── types/
-    └── template.ts        # 接口入参/出参类型
-```
-
-### ⚠️ 跨端注意事项
-
-- `uni.request` 在**小程序端不支持 PATCH** 方法，封装层已**主动移除**
-  `patch`，避免误用
-- 如需"局部更新"语义，建议用 `PUT` 或与后端约定 `POST + X-HTTP-Method-Override`
-- 微信小程序最大并发请求数为 10，超出会排队
-
-### 配置 baseURL
-
-在 `.env` / `.env.development` / `.env.production` 中配置：
-
-```
-VITE_API_BASE_URL=https://api.example.com
-```
+需要忽略重复提交时使用 `takeFirst`。两种策略都可通过 `http.isCanceled(error)`
+识别取消。仅指定 `cancelKey` 不会自动取消请求。
 
 ## ⚠️ 常见问题
 

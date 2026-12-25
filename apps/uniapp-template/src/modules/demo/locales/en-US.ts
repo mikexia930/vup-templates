@@ -66,7 +66,7 @@ export default {
     },
     http: {
       title: 'uni.request Layer',
-      desc: 'Requests flow through modules/api, common/api, and libs/http for token, locale, error, and cancel handling.',
+      desc: 'Requests follow the interface language. Pages can query the same endpoint in parallel.',
     },
     platform: {
       title: 'Platform APIs',

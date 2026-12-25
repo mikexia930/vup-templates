@@ -61,7 +61,7 @@ test('普通应用的名字可以带 uniapp- 前缀，只有独立模板被排�
   assert.ok(!names.includes('uniapp-template'));
 });
 
-test('uni-app 只安装自身依赖就能检查类型并构建 H5 和微信小程序', (t) => {
+test('uni-app 只安装自身依赖就能运行测试、检查类型并构建 H5 和微信小程序', (t) => {
   const cwd = join(fixture(t), 'apps', 'uniapp-template');
   cpSync(new URL('./uniapp-template/', import.meta.url), cwd, {
     recursive: true,
@@ -71,6 +71,7 @@ test('uni-app 只安装自身依赖就能检查类型并构建 H5 和微信小�
   });
   const options = { cwd, encoding: 'utf8' };
   execSync('pnpm install --ignore-workspace --frozen-lockfile', options);
+  execSync('pnpm test', options);
   execSync('pnpm run type-check', options);
   execSync('pnpm run build:h5', options);
   execSync('pnpm run build:mp-weixin', options);

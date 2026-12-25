@@ -66,7 +66,7 @@ export default {
     },
     http: {
       title: 'uni.request 封装',
-      desc: '接口调用走 modules/api -> common/api -> libs/http，统一处理 token、语言、错误和取消。',
+      desc: '请求语言跟随界面，多个页面可以同时查询同一接口。',
     },
     platform: {
       title: '平台 API',

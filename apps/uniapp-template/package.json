@@ -38,11 +38,12 @@
     "build:quickapp-webview": "uni build -p quickapp-webview",
     "build:quickapp-webview-huawei": "uni build -p quickapp-webview-huawei",
     "build:quickapp-webview-union": "uni build -p quickapp-webview-union",
+    "test": "node --test",
     "type-check": "vue-tsc --noEmit",
-    "lint": "eslint src/ --ext .vue,.ts,.js",
-    "lint:fix": "eslint src/ --ext .vue,.ts,.js --fix",
-    "format": "prettier --write \"src/**/*.{js,ts,vue,json,css,scss}\"",
-    "format:check": "prettier --check \"src/**/*.{js,ts,vue,json,css,scss}\""
+    "lint": "eslint src/ test/ --ext .vue,.ts,.js,.mjs",
+    "lint:fix": "eslint src/ test/ --ext .vue,.ts,.js,.mjs --fix",
+    "format": "prettier --write \"{src,test}/**/*.{js,mjs,ts,vue,json,css,scss}\"",
+    "format:check": "prettier --check \"{src,test}/**/*.{js,mjs,ts,vue,json,css,scss}\""
   },
   "dependencies": {
     "@dcloudio/uni-app": "3.0.0-4030620241128001",
