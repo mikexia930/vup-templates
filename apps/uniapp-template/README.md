@@ -1,6 +1,6 @@
 # uni-app 模板
 
-默认支持 H5、微信小程序、支付宝小程序和 App。首页使用本地演示数据，无需后端。
+默认支持 H5、微信小程序、支付宝小程序和 App。首页显示实际运行平台、窗口尺寸和设备像素比，无需后端。
 
 ## 启动与验证
 
@@ -49,7 +49,7 @@ pnpm build:custom mp-qq
 - `quickapp-webview`、`quickapp-webview-huawei` 和 `quickapp-webview-union` 共用
   `@dcloudio/uni-quickapp-webview`。
 
-仅 H5 服务端渲染（SSR）需要额外安装 Vuex，当前编译器会查找它。应用状态仍使用 Pinia。
+仅 H5 服务端渲染（SSR）需要额外安装 Vuex，当前编译器会查找它。普通 H5、小程序和 App 可跳过此步骤。
 
 ```bash
 pnpm add --ignore-workspace -D vuex@4.1.0
@@ -57,14 +57,20 @@ pnpm build:h5:ssr
 ```
 
 当前 uni-app 的服务端渲染器要求 Vue
-3.4.21。升级编译器时同步核对 Vue、Pinia、H5 路由和各平台适配包的兼容性。
+3.4.21。升级编译器时同步核对 Vue、H5 路由和各平台适配包的兼容性。
 
 ## 修改页面
+
+首页入口在
+`src/pages/index/index.vue`。切换语言后刷新，确认保留上次选择。调整 H5 窗口大小，确认尺寸同步变化。
+
+替换首页时，把入口中的 `Demo` 换成业务组件，再删除
+`src/modules/demo/`。示例只用页面状态，不需要安装状态管理库。
 
 - 在 `src/pages.json` 注册页面。`src/pages/<name>/index.vue`
   负责页面入口，业务组件、状态和接口放在 `src/modules/<name>/`。
 - 模块文案放在 `src/modules/<name>/locales/`，例如
-  `t('demo.hero.title')`。共用文案放在 `src/locales/common/`。新增语言时，在
+  `t('demo.title')`。共用文案放在 `src/locales/common/`。新增语言时，在
   `src/locales/` 添加对应的聚合文件并在 `index.ts` 注册。
 - 跨端页面优先使用 `view`、`text` 等原生组件和 `uni.*`
   API。仅 H5 可用的浏览器对象放在 H5 条件编译分支中。
