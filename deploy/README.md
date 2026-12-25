@@ -76,10 +76,10 @@ deploy/
 在项目根目录执行：
 
 ```bash
-# 构建 API 服务（仅示例，请根据实际项目路径调整）
-cd apps/nest-template
-pnpm build
-cp -r .output ../../deploy/builds/api
+# API 容器需要 .output/main.js 和用于安装生产依赖的 package.json
+pnpm --dir apps/nest-template build
+mkdir -p deploy/builds/api
+cp -R apps/nest-template/.output apps/nest-template/package.json deploy/builds/api/
 
 # 构建 Admin 前端（仅示例，请根据实际项目路径调整）
 cd apps/nuxt-template
@@ -136,7 +136,10 @@ docker-compose ps
 docker-compose logs -f
 ```
 
-### 5. 运行数据库迁移
+### 5. 按需运行数据库迁移
+
+NestJS 基础模板没有预设 ORM 或迁移脚本。仅当 API 项目已配置数据源并提供
+`migration:run:prod` 命令时，才运行以下步骤。
 
 ```bash
 # 运行迁移（首次部署）
@@ -200,7 +203,7 @@ cd apps/nest-template
 pnpm build
 
 # 2. 复制构建产物
-cp -r .output ../../deploy/builds/api
+cp -R .output package.json ../../deploy/builds/api/
 
 # 3. 重启服务
 cd ../../deploy
@@ -222,7 +225,7 @@ cd ../../deploy
 docker-compose restart admin
 ```
 
-### 更新数据库
+### 更新数据库（仅限提供 `migration:run:prod` 的项目）
 
 ```bash
 # 运行迁移

@@ -94,7 +94,7 @@ import '@_shared/assets/styles/tailwind.scss';
 | **vue-template**       | Vue 3 + Vite + TypeScript      | SPA 应用、管理后台、企业级前端       | [查看文档](./apps/vue-template/README.md)       |
 | **nuxt-template**      | Nuxt 4 + Vue 3 + TypeScript    | 全栈应用、SEO 友好网站、博客         | [查看文档](./apps/nuxt-template/README.md)      |
 | **vitepress-template** | VitePress + Vue 3 + Markdown   | 文档网站、技术博客、产品介绍         | [查看文档](./apps/vitepress-template/README.md) |
-| **nest-template**      | NestJS + TypeScript + TypeORM  | API 服务、微服务、企业级后端         | [查看文档](./apps/nest-template/README.md)      |
+| **nest-template**      | NestJS + TypeScript            | API 服务、微服务、企业级后端         | [查看文档](./apps/nest-template/README.md)      |
 | **qiankun-template**   | Qiankun + Vue 3 + Vite         | 微前端基座，可独立运行               | [查看文档](./apps/qiankun-template/README.md)   |
 | **uniapp-template**    | UniApp + Vue 3 + TypeScript    | 移动应用、小程序、H5 应用            | [查看文档](./apps/uniapp-template/README.md)    |
 | **capacitor-template** | Capacitor + Vue 3 + TypeScript | iOS、Android 应用与 Web 预览         | [查看文档](./apps/capacitor-template/README.md) |
@@ -267,15 +267,13 @@ pnpm deploy:preview
 
 # Vercel 生产部署
 pnpm deploy:prod
-
-# 启动 NestJS 的 Docker 环境
-cd apps/nest-template
-pnpm docker:up
 ```
 
 ## 🌍 环境变量配置
 
 ### 使用方法
+
+以下示例用于 Vite 应用。NestJS 从进程环境变量读取 `PORT`，默认监听 `9310`。
 
 1. 复制 `.env.example` 为 `.env.local`：
 
@@ -328,54 +326,8 @@ VITE_ENABLE_ANALYTICS=false
 
 ### Docker 容器化部署
 
-项目提供了完整的 Docker Compose 部署方案，适用于生产环境（DAU ≤ 5000）。
-
-#### 特性
-
-- 🐳 **Docker Compose** - 一键启动所有服务
-- 📦 **Volume 映射** - 更新时只需替换文件并重启，无需 rebuild 镜像
-- 🔒 **资源限制** - CPU、内存、进程数限制，防止资源耗尽
-- 📊 **健康检查** - 自动检测服务健康状态
-- 💾 **数据持久化** - 数据库和上传文件持久化存储
-
-#### 快速开始
-
-1. **构建应用**（仅示例，请根据实际项目路径调整）
-
-   ```bash
-   # 构建 API 服务
-   cd apps/nest-template
-   pnpm build
-   cp -r .output ../../deploy/builds/api
-
-   # 构建前端（仅示例，请根据实际项目路径调整）
-   cd apps/nuxt-template
-   pnpm build
-   cp -r .output ../../deploy/builds/frontend
-   ```
-
-2. **配置环境变量**
-
-   ```bash
-   cd deploy
-   cp .env.example .env
-   # 编辑 .env 文件，配置数据库、API、域名等信息
-   ```
-
-3. **启动服务**
-
-   ```bash
-   docker-compose up -d
-   ```
-
-4. **运行数据库迁移**
-   ```bash
-   docker-compose --profile migration run --rm migration
-   ```
-
-#### 详细文档
-
-完整的部署文档、配置说明、故障排查等，请查看：[Docker 部署文档](./deploy/README.md)
+`deploy/` 是独立的
+[Docker Compose 部署示例](./deploy/README.md)。NestJS 模板默认不需要数据库或缓存。使用示例前，请按实际项目核对服务、端口和构建产物，仅在已配置数据库迁移时运行迁移命令。
 
 ### 移动应用发布
 

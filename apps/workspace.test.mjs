@@ -82,3 +82,14 @@ test('uni-app 独立安装后可构建四个默认平台，微信开启域名校
   const manifest = output('app/manifest.json');
   assert.deepEqual(manifest.plus.distribute?.google?.permissions ?? [], []);
 });
+
+test('Nest 基础模板不预装数据库或附带迁移与容器命令', () => {
+  const root = new URL('./nest-template/', import.meta.url);
+  const { dependencies, scripts } = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'));
+  assert.equal(dependencies.typeorm, undefined);
+  assert.deepEqual(
+    Object.keys(scripts).filter((key) => /^(?:docker|migration):/.test(key)),
+    []
+  );
+  assert.equal(existsSync(new URL('docker-compose.yml', root)), false);
+});
