@@ -3,8 +3,6 @@
   "version": "2.0.0",
   "description": "VitePress development",
   "private": true,
-  "keywords": [],
-  "author": "",
   "license": "MIT",
   "type": "module",
   "scripts": {
@@ -12,10 +10,11 @@
     "build": "vitepress build",
     "type-check": "vue-tsc --noEmit",
     "preview": "vitepress preview",
-    "lint": "eslint src .vitepress/config.mts .vitepress/theme --ext .vue,.ts,.mts,.js",
-    "lint:fix": "eslint src .vitepress/config.mts .vitepress/theme --ext .vue,.ts,.mts,.js --fix",
-    "format": "prettier --write \"src/**/*.{md,js,ts,vue,json,css,scss}\" \".vitepress/config.mts\" \".vitepress/theme/**/*.{ts,vue,json,css,scss}\"",
-    "format:check": "prettier --check \"src/**/*.{md,js,ts,vue,json,css,scss}\" \".vitepress/config.mts\" \".vitepress/theme/**/*.{ts,vue,json,css,scss}\""
+    "lint": "eslint src test .vitepress/config.mts .vitepress/theme --ext .vue,.ts,.mts,.js,.mjs",
+    "lint:fix": "eslint src test .vitepress/config.mts .vitepress/theme --ext .vue,.ts,.mts,.js,.mjs --fix",
+    "format": "prettier --write \"src/**/*.{md,js,ts,vue,json,css,scss}\" \"test/**/*.mjs\" \".vitepress/config.mts\" \".vitepress/theme/**/*.{ts,vue,json,css,scss}\"",
+    "format:check": "prettier --check \"src/**/*.{md,js,ts,vue,json,css,scss}\" \"test/**/*.mjs\" \".vitepress/config.mts\" \".vitepress/theme/**/*.{ts,vue,json,css,scss}\"",
+    "test": "pnpm run build && node --test"
   },
   "devDependencies": {
     "vitepress": "2.0.0-alpha.12"

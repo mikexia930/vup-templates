@@ -1,15 +1,13 @@
 ---
 layout: home
 hero:
-  name: 'VUP -> 1.5x'
-  text: '让你告别繁琐的配置，专注业务逻辑的开发'
-  tagline: '基于现代化的技术栈，开箱即用'
+  name: 项目文档
+  tagline: 从第一篇 Markdown 开始，编写和预览中英文文档。
   image:
     src: /images/vitepress.svg
+    alt: VitePress
   actions:
     - theme: brand
-      text: 文档
+      text: 快速开始
       link: /docs
 ---
-
-<Demo />

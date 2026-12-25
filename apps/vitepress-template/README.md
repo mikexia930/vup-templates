@@ -1,85 +1,15 @@
-# VitePress Template
+# VitePress 文档站
 
-基于 VitePress 的文档站模板，适合项目文档、API 文档和产品说明站点。模板重点保留 Markdown 页面、多语言目录、导航/侧边栏、本地搜索和主题扩展能力。
+在工作区根目录安装依赖，进入文档应用目录运行 `pnpm dev`。默认端口为 `9302`。
 
-## 技术栈
+- 站点名称默认取自 `package.json` 的 `name`。在 `.vitepress/config.mts`
+  设置标题、导航、侧边栏和本地搜索。
+- 中文页面放在 `src/`，英文页面放在
+  `src/en/`。同一篇文档使用相同的相对路径和标题锚点（如
+  `{#quick-start}`），方便切换语言时定位到原章节。首页和快速开始分别见
+  `index.md` 和 `docs.md`。
+- 静态资源放在 `src/public/`。默认主题在 `.vitepress/theme/styles.scss`
+  引用工作区共享颜色。
 
-- VitePress
-- Vue 3
-- Markdown
-- Tailwind CSS + `_shared/assets/styles/theme`
-
-## 快速开始
-
-```bash
-pnpm --dir apps/vitepress-template dev
-```
-
-默认端口：`9302`
-
-构建和预览：
-
-```bash
-pnpm --dir apps/vitepress-template build
-pnpm --dir apps/vitepress-template preview
-```
-
-构建产物输出到 `.output/`。
-
-## 目录结构
-
-```txt
-apps/vitepress-template/
-├── .vitepress/
-│   ├── config.mts                 # 站点、多语言、导航、侧边栏、搜索配置
-│   └── theme/
-│       ├── components/Demo.vue     # 首页能力展示组件
-│       ├── locales/                # 主题组件文案
-│       ├── index.ts                # 默认主题扩展入口
-│       └── styles.scss             # Tailwind/theme 与 VitePress token 映射
-├── src/
-│   ├── index.md                    # 中文首页
-│   ├── docs.md                     # 中文文档页
-│   ├── en/
-│   │   ├── index.md                # 英文首页
-│   │   └── docs.md                 # 英文文档页
-│   └── public/                     # 静态资源
-├── package.json
-└── README.md
-```
-
-## 页面约定
-
-每个 Markdown 文件对应一个路由：
-
-```txt
-src/index.md     -> /
-src/docs.md      -> /docs
-src/en/index.md  -> /en/
-src/en/docs.md   -> /en/docs
-```
-
-首页使用 VitePress `layout: home` frontmatter 声明 hero 和 actions，页面下方通过
-`<Demo />` 展示模板能力。
-
-## 多语言
-
-模板默认中文为根路径，英文放在 `src/en/`。站点语言、导航、侧边栏和搜索文案都在
-`.vitepress/config.mts` 中维护。
-
-主题组件文案放在：
-
-```txt
-.vitepress/theme/locales/zh-CN.json
-.vitepress/theme/locales/en-US.json
-```
-
-## 主题
-
-`.vitepress/theme/index.ts`
-扩展 VitePress 默认主题并注册全局组件。样式优先使用 Tailwind CSS 和
-`_shared/assets/styles/theme` token，不再维护独立的私有颜色体系。
-
-## 部署
-
-`.output/` 是静态站点产物，可部署到 Vercel、Netlify、Nginx 或其它静态托管服务。
+`pnpm test` 会构建站点并检查双语页面。运行 `pnpm preview` 预览
+`.output/`，切换语言并搜索两个版本的文档。
