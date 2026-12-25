@@ -10,8 +10,9 @@ export default mergeConfig(
     plugins: [
       vue(),
       AutoImport({
-        imports: ['vue', 'vue-router', 'pinia', 'vue-i18n'],
+        imports: ['vue', 'vue-router', 'vue-i18n'],
         dts: path.resolve(__dirname, 'auto-imports.d.ts'),
+        dtsMode: 'overwrite',
         vueTemplate: true,
         eslintrc: {
           enabled: true,
@@ -35,13 +36,13 @@ export default mergeConfig(
       rollupOptions: {
         output: {
           manualChunks: {
-            vendor: ['vue', 'vue-router', 'pinia'],
+            vendor: ['vue', 'vue-router'],
           },
         },
       },
     },
     optimizeDeps: {
-      include: ['vue', 'vue-router', 'pinia'],
+      include: ['vue', 'vue-router'],
     },
     server: {
       host: '0.0.0.0',

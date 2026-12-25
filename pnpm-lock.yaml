@@ -98,9 +98,6 @@ importers:
       '@capacitor/ios':
         specifier: ^7.4.3
         version: 7.4.5(@capacitor/core@7.6.0)
-      pinia:
-        specifier: 'catalog:'
-        version: 3.0.4(typescript@5.9.3)(vue@3.5.27(typescript@5.9.3))
       vue:
         specifier: 'catalog:'
         version: 3.5.27(typescript@5.9.3)

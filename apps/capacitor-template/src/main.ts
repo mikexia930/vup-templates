@@ -1,4 +1,3 @@
-import { createPinia } from 'pinia';
 import { createApp } from 'vue';
 
 import '@_shared/assets/styles/tailwind.scss';
@@ -19,7 +18,6 @@ async function bootstrap() {
 
   const app = createApp(App);
   app.use(i18n);
-  app.use(createPinia());
   app.use(router);
 
   await router.isReady();

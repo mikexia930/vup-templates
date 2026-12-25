@@ -26,7 +26,6 @@
     "android": "pnpm android:build && pnpm android:open"
   },
   "dependencies": {
-    "pinia": "catalog:",
     "vue": "catalog:",
     "vue-i18n": "catalog:",
     "vue-router": "catalog:",
