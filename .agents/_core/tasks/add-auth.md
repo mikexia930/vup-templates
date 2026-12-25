@@ -22,8 +22,8 @@
 
 ## 文件落点
 
-- Vue/Electron renderer/Capacitor/WXT：`src/modules/auth/`
-  放 auth 页面、API、局部组件。
+- Vue/Capacitor/WXT 的登录模块放在 `src/modules/auth/`，Electron 放在
+  `src/renderer/modules/auth/`。
 - Nuxt：登录页通常放 `src/pages/login.vue`，守卫放
   `src/middleware/`，登录态优先 cookie。
 - uni-app：登录页放 `src/pages/login/index.vue`，业务逻辑可放

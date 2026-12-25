@@ -13,8 +13,9 @@
 
 ## 页面落点
 
-- Vue/Electron renderer/Capacitor/WXT：业务页面放
-  `src/modules/<module>/views/`，模块组件放 `src/modules/<module>/components/`。
+- Vue/Capacitor/WXT 使用 `src/modules/<module>/`，Electron 使用
+  `src/renderer/modules/<module>/`。页面和组件分别放在模块内的 `views/` 和
+  `components/`。
 - uni-app：页面入口放 `src/pages/<page>/index.vue`，复杂业务放
   `src/modules/<module>/`。
 - Nuxt：页面放 `src/pages/`，不要为了统一前端结构强塞 `src/modules`。

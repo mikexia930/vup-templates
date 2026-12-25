@@ -158,16 +158,16 @@ import '@_shared/assets/styles/tailwind.scss';
 
 Vue、Electron 和 Capacitor 默认使用应用内的 fetch 适配，Nuxt 使用框架自带的请求能力。各模板都可独立运行。
 
-1. 应用请求适配放在
-   `src/api/request.ts`，按项目需要处理接口地址、语言、认证和错误。
-2. 业务接口放在 `src/modules/<name>/api/`，类型按真实接口定义。
+- Vue 和 Capacitor 使用 `src/api/request.ts`，业务接口放在
+  `src/modules/<name>/api/`。
+- Electron 使用 `src/renderer/api/request.ts`，业务接口放在
+  `src/renderer/modules/<name>/api/`。
 
 Nuxt 按文件路由组织页面，用 `useFetch` 或 `useAsyncData`
 加载首屏数据，交互时按需调用 `$fetch`。业务接口可放在 `src/api/`，服务端接口放在
 `src/server/api/`。
 
-当多个使用 fetch 适配的应用需要复用统一请求能力（axios 实例工厂、通用拦截器、统一解包）时，再按需接入可选共享包
-`@vup/http`，把上面第 1 层替换为基于 `@vup/http` 的适配：
+多个应用需要共用拦截器或响应处理逻辑时，可在应用的请求适配中接入 `@vup/http`。
 
 ```bash
 vup package add http  # 选择 @vup/http
@@ -181,7 +181,7 @@ vup package add http  # 选择 @vup/http
 ## 🧪 Mock / 内置示例接口
 
 应用默认不启用 MSW。Nuxt 通过 `src/server/api/`
-提供示例接口，Vue、Electron 和 Capacitor 的演示数据由各自的 Demo 模块提供。
+提供示例接口。Electron 通过预加载接口读取桌面运行时信息。Vue 和 Capacitor 在 Demo 模块中提供演示数据。
 
 需要模拟真实请求时，运行 `vup example add mock`，参考
 [MSW 示例](./examples/mock/README.md)。将处理函数放在使用方项目内，仅在开发环境启动拦截。

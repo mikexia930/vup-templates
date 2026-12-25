@@ -1,10 +1,10 @@
 # Stack: Electron
 
-- 主进程、preload、renderer 按项目现有目录分层。
-- Renderer 侧按 Vue 规则组织，沿用现有 UI 和请求适配。
-- Renderer 业务模块默认放 `src/renderer/modules/<module>/`
-  或项目既有 renderer 模块目录。
-- 主进程不要直接依赖浏览器 API。
-- preload 暴露 API 要保持最小面，避免把 Node 能力直接泄漏给页面。
-- 跨进程通信集中管理，不在组件里散写 channel 字符串。
-- 打包和自动更新配置改动前先确认目标平台。
+- 主进程 `src/main.ts` 管理窗口、生命周期和原生操作。通过 `src/preload.ts`
+  暴露具体方法，类型放在
+  `src/renderer/types/electron.ts`。页面不直接调用 Node 或 IPC。
+- 渲染进程以 `src/renderer/` 为根目录。业务放在 `modules/<name>/`，从 `index.ts`
+  导出页面入口，在 `router/routes.ts` 注册 Hash 路由。
+- 普通请求复用 `src/renderer/api/request.ts`。打包后页面使用
+  `file://`，接口需要完整的 HTTP(S) 地址。
+- 修改桌面功能时检查开发窗口和打包应用，覆盖正常操作与失败反馈。涉及安装包或更新配置时先明确目标平台。

@@ -3,9 +3,7 @@ import vue from '@vitejs/plugin-vue';
 import AutoImport from 'unplugin-auto-import/vite';
 import { defineConfig } from 'vite';
 
-// https://vitejs.dev/config
 export default defineConfig({
-  root: '.',
   plugins: [
     vue(),
     AutoImport({
@@ -13,11 +11,6 @@ export default defineConfig({
       dts: path.resolve(__dirname, 'auto-imports.d.ts'),
       dtsMode: 'overwrite',
       vueTemplate: true,
-      eslintrc: {
-        enabled: true,
-        filepath: path.resolve(__dirname, './.eslintrc-auto-import.json'),
-        globalsPropValue: true,
-      },
     }),
   ],
   resolve: {
@@ -28,18 +21,5 @@ export default defineConfig({
       '@_shared': path.resolve(__dirname, '../../_shared'),
     },
   },
-  build: {
-    target: 'es2015',
-    minify: 'esbuild',
-    sourcemap: false,
-  },
-  server: {
-    host: '0.0.0.0',
-    port: 9309,
-    open: false,
-    cors: true,
-    hmr: {
-      overlay: false,
-    },
-  },
+  server: { port: 9309 },
 });

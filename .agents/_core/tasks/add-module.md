@@ -14,7 +14,8 @@
 ## 执行规则
 
 - 先按 `.agents/_core/rules/module.md` 判断模块边界和平台落点。
-- Vue、Electron 渲染端、Capacitor 和 WXT 默认使用 `src/modules/<module>/`。
+- Vue、Capacitor 和 WXT 默认使用 `src/modules/<module>/`。Electron 使用
+  `src/renderer/modules/<module>/`。
 - Nest 业务模块默认使用 `src/<module>/`，不要放进 `src/modules/`。
 - uni-app 使用 `src/pages/<page>/index.vue` 薄入口 + `src/modules/<module>/`
   实现。

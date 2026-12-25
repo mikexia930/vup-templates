@@ -20,7 +20,8 @@ architecture：所有业务功能都按业务域拆分模块。统一的是模�
 
 ## 前端默认落点
 
-Vue / Electron renderer / Capacitor / WXT 默认：
+Vue、Capacitor 和 WXT 默认使用下列结构。Electron 渲染进程以
+`src/renderer/modules/<module>/` 为模块根目录。
 
 ```
 src/modules/<module>/
@@ -73,7 +74,7 @@ src/<module>/
 - i18n aggregation
 - store registration or composable export
 - API / mock handler / type export
-- 使用 `src/modules/` 时检查模块入口 `src/modules/<module>/index.ts`
+- 使用模块目录时检查模块入口 `index.ts`
 
 Nest：
 

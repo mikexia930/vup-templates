@@ -12,18 +12,19 @@
 
 ## 默认约定
 
-- Vue/Electron/Capacitor/WXT：默认使用模板自带的自包含
-  `src/api/request.ts`（原生 fetch）；项目已接入 `@vup/http`
+- Vue/Electron/Capacitor：默认沿用应用内的 fetch 适配。项目已接入 `@vup/http`
   时优先复用，需要共享能力时再用 `vup package add http` 接入。
+- WXT 按目标入口和项目现有请求方式处理。
 - Nuxt：优先使用框架内置请求能力。
 - uni-app：使用项目内 `src/libs/http` 适配层。
 
 ## 文件落点
 
-- 应用请求适配：`src/api/request.ts`
-- 模块 API 和接口类型放在
-  `src/modules/<module>/api/`，多个模块确实共用的类型再提取到
-  `src/api/types.ts`。
+- Vue/Capacitor：请求适配在 `src/api/request.ts`，业务接口在
+  `src/modules/<module>/api/`。
+- Electron：请求适配在 `src/renderer/api/request.ts`，业务接口在
+  `src/renderer/modules/<module>/api/`。
+- 接口类型跟随业务接口，多个模块共用时再提取。
 - Mock：沿用项目现有方案，需要浏览器拦截示例时参考 `examples/mock`
   中的 MSW 用法。
 - Nuxt：业务请求放在 `src/api/`，服务端接口放在 `src/server/api/`。
