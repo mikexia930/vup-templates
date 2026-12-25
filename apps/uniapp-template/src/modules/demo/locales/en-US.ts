@@ -46,11 +46,11 @@ export default {
     },
     weixin: {
       title: 'WeChat Mini',
-      desc: 'Build mini program artifacts',
+      desc: 'Compile for WeChat DevTools',
     },
     app: {
       title: 'App Debug',
-      desc: 'Enter the native app workflow',
+      desc: 'Compile resources for debugging in HBuilderX',
     },
     build: {
       title: 'Production Build',

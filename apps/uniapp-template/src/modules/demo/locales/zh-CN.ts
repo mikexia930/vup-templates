@@ -46,11 +46,11 @@ export default {
     },
     weixin: {
       title: '微信小程序',
-      desc: '构建并打开小程序产物',
+      desc: '编译后用微信开发者工具打开',
     },
     app: {
       title: 'App 调试',
-      desc: '进入原生 App 调试链路',
+      desc: '编译 App 资源，用 HBuilderX 调试',
     },
     build: {
       title: '生产构建',

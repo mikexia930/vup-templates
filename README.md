@@ -189,7 +189,7 @@ vup package add http  # 选择 @vup/http
 ## ✅ 模板验收清单（建议）
 
 在模板仓库运行
-`node --test apps/workspace.test.mjs`，核对工作区成员和各模板的检查脚本。测试还会在临时目录单独安装 uni-app 依赖，验证类型检查、H5 和微信小程序构建。
+`node --test apps/workspace.test.mjs`，核对工作区成员和各模板的检查脚本。测试还会在临时目录独立安装 uni-app，运行单元测试和类型检查，构建 H5、微信、支付宝和 App 资源，并核对微信域名校验和 Android 权限声明。
 
 根据本次改动选择相关检查。
 

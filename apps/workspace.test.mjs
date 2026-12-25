@@ -61,7 +61,7 @@ test('普通应用的名字可以带 uniapp- 前缀，只有独立模板被排�
   assert.ok(!names.includes('uniapp-template'));
 });
 
-test('uni-app 只安装自身依赖就能运行测试、检查类型并构建 H5 和微信小程序', (t) => {
+test('uni-app 独立安装后可构建四个默认平台，微信开启域名校验，App 不预设 Android 权限', (t) => {
   const cwd = join(fixture(t), 'apps', 'uniapp-template');
   cpSync(new URL('./uniapp-template/', import.meta.url), cwd, {
     recursive: true,
@@ -75,4 +75,10 @@ test('uni-app 只安装自身依赖就能运行测试、检查类型并构建 H5
   execSync('pnpm run type-check', options);
   execSync('pnpm run build:h5', options);
   execSync('pnpm run build:mp-weixin', options);
+  const output = (file) => JSON.parse(readFileSync(join(cwd, 'dist/build', file), 'utf8'));
+  assert.equal(output('mp-weixin/project.config.json').setting.urlCheck, true);
+  execSync('pnpm run build:mp-alipay', options);
+  execSync('pnpm run build:app', options);
+  const manifest = output('app/manifest.json');
+  assert.deepEqual(manifest.plus.distribute?.google?.permissions ?? [], []);
 });
