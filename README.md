@@ -103,7 +103,7 @@ import '@_shared/assets/styles/tailwind.scss';
 | **cli-template**       | Node.js CLI                    | 命令行工具模板                       | [查看文档](./apps/cli-template/README.md)       |
 | **component-template** | Vue 3 + Vite Library Mode      | Vue 组件库模板                       | [查看文档](./apps/component-template/README.md) |
 | **package-template**   | TypeScript + tsup              | 纯 TS npm 包、基建库、SDK            | [查看文档](./apps/package-template/README.md)   |
-| **mcp-template**       | MCP + TypeScript               | MCP 服务器开发框架                   | [查看文档](./apps/mcp-template/README.md)       |
+| **mcp-template**       | MCP + TypeScript               | MCP 本地工具服务                     | [查看文档](./apps/mcp-template/README.md)       |
 
 ### 添加功能包与示例
 
