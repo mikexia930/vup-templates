@@ -35,6 +35,10 @@ pnpm dev
 
 ## 移动端工作流
 
+原生插件按需安装。例如需要相机时，在应用目录执行
+`pnpm add @capacitor/camera@7`，按目标平台配置权限，再执行 `pnpm exec cap sync`
+同步到已添加的平台。
+
 ```bash
 # iOS
 pnpm ios:add
@@ -82,7 +86,8 @@ src/
 - demo 页面不使用 `@vup/ui-mobile`
   组件，方便用户直接理解模板结构、响应式布局和 Capacitor 工作流。
 - 真实业务需要移动端组件库时，再接入 `@vup/ui-mobile` 提供的 `VM*` 组件。
-- 如果项目不需要组件库，可以继续使用原生 HTML/CSS 或按业务自行选择 UI 方案。
+- 默认使用 Vue Router 和 `RouterView`。如果选用 `VMRouterOutlet`，在应用内安装
+  `@ionic/vue-router@8` 并切换路由工厂。
 - demo 页面必须是响应式页面：桌面优先展示完整信息架构，窄屏收敛为单列与抽屉导航。
 - 原生 App 页面需要考虑 `safe-area` 与底部手势区域，避免贴边和被系统手势遮挡。
 - 模板 demo 不提供白天 / 黑夜模式切换；如业务需要主题能力，由业务层自行设计。

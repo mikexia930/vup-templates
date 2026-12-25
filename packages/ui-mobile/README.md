@@ -56,9 +56,10 @@ packages/ui-mobile/
 └── README.md
 ```
 
-## 路由要求（必须）
+## 路由
 
-使用 `VMRouterOutlet` 时，必须使用 Ionic Router 工厂：
+使用普通 `RouterView` 时沿用 Vue Router。使用 `VMRouterOutlet`
+时，在应用目录执行 `pnpm add @ionic/vue-router@8`，并使用 Ionic Router 工厂。
 
 ```ts
 // src/router/index.ts

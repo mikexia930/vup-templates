@@ -30,13 +30,9 @@
     "vue": "catalog:",
     "vue-i18n": "catalog:",
     "vue-router": "catalog:",
-    "@capacitor/preferences": "^7.0.4",
     "@capacitor/android": "^7.4.3",
-    "@capacitor/camera": "^7.0.5",
     "@capacitor/core": "^7.6.0",
-    "@capacitor/ios": "^7.4.3",
-    "@capacitor/splash-screen": "^7.0.5",
-    "@ionic/vue-router": "^8.7.7"
+    "@capacitor/ios": "^7.4.3"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.6.0"
