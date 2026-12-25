@@ -3,52 +3,28 @@
   "version": "2.0.0",
   "description": "Command Line Interface development",
   "private": true,
-  "keywords": [],
-  "author": "",
   "license": "MIT",
   "type": "module",
-  "main": "./.output/index.js",
-  "bin": {
-    "cli": "./bin/cli.js"
-  },
+  "bin": "./.output/index.js",
   "files": [
-    "./.output"
+    ".output/**/*.js"
   ],
-  "repository": {
-    "type": "",
-    "url": ""
-  },
-  "homepage": "",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.12.0"
   },
   "scripts": {
-    "dev": "NODE_ENV=development tsx src/index.ts",
-    "build": "NODE_ENV=production node esbuild.config.js",
-    "type-check": "tsc --noEmit",
-    "build:dev": "NODE_ENV=development node esbuild.config.js --dev",
-    "build:watch": "NODE_ENV=development node esbuild.config.js --dev --watch",
+    "dev": "tsx src/index.ts",
+    "build:watch": "tsc --watch",
     "start": "node .output/index.js",
-    "prepublishOnly": "npm run build",
-    "publish:npm": "npm publish",
-    "publish:beta": "npm publish --tag beta",
-    "lint": "eslint src/ --ext .ts,.js",
-    "lint:fix": "eslint src/ --ext .ts,.js --fix",
-    "format": "prettier --write \"src/**/*.{js,ts,vue,json,css,scss}\"",
-    "format:check": "prettier --check \"src/**/*.{js,ts,vue,json,css,scss}\""
-  },
-  "devDependencies": {
-    "@types/fs-extra": "^11.0.4",
-    "@types/prompts": "^2.4.5",
-    "esbuild": "^0.25.9"
+    "build": "tsc",
+    "type-check": "tsc --noEmit",
+    "test": "pnpm run build && node --test",
+    "lint": "eslint src/ test/ --ext .ts,.mjs",
+    "lint:fix": "eslint src/ test/ --ext .ts,.mjs --fix",
+    "format": "prettier --write \"{src,test}/**/*.{ts,mjs}\"",
+    "format:check": "prettier --check \"{src,test}/**/*.{ts,mjs}\""
   },
   "dependencies": {
-    "chalk": "^5.3.0",
-    "commander": "^11.0.0",
-    "fs-extra": "^11.3.0",
-    "prompts": "^2.4.2",
-    "simple-git": "^3.28.0",
-    "i18next": "^25.5.2",
-    "i18next-fs-backend": "^2.6.0"
+    "commander": "^11.0.0"
   }
 }
