@@ -13,7 +13,8 @@
 
 ## 页面落点
 
-- Vue/Capacitor/WXT 使用 `src/modules/<module>/`，Electron 使用
+- WXT 在 `src/entrypoints/` 下按弹窗、设置页等入口组织页面。
+- Vue/Capacitor 使用 `src/modules/<module>/`，Electron 使用
   `src/renderer/modules/<module>/`。页面和组件分别放在模块内的 `views/` 和
   `components/`。
 - uni-app：页面入口放 `src/pages/<page>/index.vue`，复杂业务放

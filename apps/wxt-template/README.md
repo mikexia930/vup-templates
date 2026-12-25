@@ -1,65 +1,36 @@
 # WXT 浏览器扩展模板
 
-基于 WXT、Vue 3、TypeScript 和 Tailwind CSS。
+发布包只包含弹窗和设置页，只申请 `storage`
+权限。不会替换新标签页、向网页注入脚本或启动后台任务。
 
-## 快速开始
+## 运行
 
-在工作区根目录运行 `pnpm install`，然后进入扩展应用目录。
+在工作区根目录执行 `pnpm install`。安装时 `wxt prepare` 会生成 `.wxt/`
+下的类型和配置。跳过安装脚本时，在扩展目录执行 `pnpm run postinstall`。
 
-```bash
-pnpm dev          # Chrome
-pnpm dev:firefox  # Firefox
-pnpm test         # 本地存储测试
-```
+进入扩展目录后运行 `pnpm dev` 或
+`pnpm dev:firefox`。点击扩展图标，打开设置，修改标题并保存。重新打开弹窗后会显示新标题。留空保存可恢复扩展名。
 
-弹窗开关和设置页分别保存到 `featureEnabled` 和
-`settings`。它们只演示本地存储，不会发送通知或修改扩展图标。保存后重新打开页面检查结果。重置成功会立即保存默认值，写入失败时保留当前选择。
+开发时 WXT 会为热更新添加后台脚本和额外权限。核对发布权限时，查看下方构建目录里的
+`manifest.json`，跳过带 `-dev` 后缀的目录。
 
-安装后扩展会替换新标签页，并在 `https://example.com/*`
-运行内容脚本并输出一条控制台日志。建议用独立的浏览器配置测试。
+## 修改示例
 
-## 目录结构
+- `src/entrypoints/popup/App.vue` 读取标题和扩展版本，打开浏览器的扩展设置页。
+- `src/entrypoints/options/App.vue` 编辑标题。保存失败时保留输入，方便重试。
+- `src/common/extension-state.ts` 通过 `browser.storage.local` 读写
+  `popupTitle`，供两个页面复用。
 
-```txt
-<应用目录>/
-├── src/
-│   ├── common/
-│   │   └── extension-state.ts        # 跨 entrypoint 共享的 browser.storage 封装
-│   └── entrypoints/
-│   │   ├── background.ts             # Chrome MV3 service worker / Firefox MV2 后台脚本
-│   │   ├── content.ts                # 内容脚本示例
-│   │   ├── popup/                    # 扩展弹窗
-│   │   ├── options/                  # 设置页
-│   │   └── newtab/                   # 新标签页展示页
-│   │       └── modules/demo/         # 只属于 newtab 的展示模块
-├── public/icon/
-├── wxt.config.ts                     # 扩展权限与 WXT 配置
-└── README.md
-```
+按业务需要增加入口。在 `wxt.config.ts`
+和各入口中核对权限、网址匹配范围及对浏览器默认行为的影响。
 
-## 入口说明
+## 验证和打包
 
-- `popup`：点击扩展图标打开，生命周期短，适合快速操作
-- `options`：扩展设置页，展示 `browser.storage.local`
-- `newtab`：完整 Vue 页面，用于展示模板能力
-- `background`：Chrome MV3 service worker / Firefox
-  MV2 后台脚本，适合后台监听和消息中转
-- `content`：注入到匹配网页的脚本，默认仅匹配 `https://example.com/*`
-
-## 高内聚边界
-
-- 跨多个 entrypoint 共享的能力放到 `src/common/`
-- 只服务 newtab 展示页的内容放到 `src/entrypoints/newtab/`
-- newtab 展示模块内部的数据留在组件内，不为了演示 props 强行外提
-- popup/options 自己的局部状态不放到全局 common
-
-## 构建与加载
+在扩展目录运行 `pnpm test`、`pnpm type-check`、`pnpm lint` 和
+`pnpm format:check`。
 
 - Chrome 使用 `pnpm build`，在 `chrome://extensions/`
   开启开发者模式，加载已解压的 `.output/chrome-mv3/`。
 - Firefox 使用 `pnpm build:firefox`，在 `about:debugging#/runtime/this-firefox`
   临时加载 `.output/firefox-mv2/manifest.json`。
 - 分别用 `pnpm zip` 和 `pnpm zip:firefox` 打包。
-
-默认只声明 `storage`
-权限。新增能力时，分别核对 API 所需权限和内容脚本的匹配范围。

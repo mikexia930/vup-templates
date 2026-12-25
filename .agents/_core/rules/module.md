@@ -20,7 +20,7 @@ architecture：所有业务功能都按业务域拆分模块。统一的是模�
 
 ## 前端默认落点
 
-Vue、Capacitor 和 WXT 默认使用下列结构。Electron 渲染进程以
+Vue 和 Capacitor 默认使用下列结构。Electron 渲染进程以
 `src/renderer/modules/<module>/` 为模块根目录。
 
 ```
@@ -35,6 +35,9 @@ src/modules/<module>/
 ```
 
 只创建当前任务需要的目录，不为了完整性创建空目录。
+
+WXT 按浏览器入口组织。单个入口的业务放在
+`src/entrypoints/<入口>/`，跨入口共用的逻辑放在 `src/common/`。
 
 ## uni-app 落点
 

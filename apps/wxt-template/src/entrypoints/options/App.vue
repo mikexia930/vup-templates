@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
-import type { ExtensionSettings } from '@/common/extension-state';
-import {
-  defaultSettings,
-  getExtensionSettings,
-  saveExtensionSettings,
-} from '@/common/extension-state';
+import { browser } from 'wxt/browser';
+import { getPopupTitle, savePopupTitle } from '@/common/extension-state';
 
-const settings = ref<ExtensionSettings>();
+const { name } = browser.runtime.getManifest();
+const title = ref<string>();
 const saving = ref(false);
 const saved = ref(false);
 const error = ref('');
@@ -17,80 +14,55 @@ function clearStatus() {
   error.value = '';
 }
 
-async function saveSettings(next: ExtensionSettings) {
-  if (saving.value) return;
+onMounted(async () => {
+  try {
+    title.value = await getPopupTitle();
+  } catch {
+    error.value = '读取设置失败，请刷新后重试。';
+  }
+});
+
+async function saveSettings() {
+  if (saving.value || title.value === undefined) return;
   clearStatus();
   saving.value = true;
   try {
-    await saveExtensionSettings(next);
-    settings.value = { ...next };
+    title.value = await savePopupTitle(title.value);
     saved.value = true;
   } catch {
-    error.value = 'Could not save settings. Try again.';
+    error.value = '保存失败，请重试。';
   } finally {
     saving.value = false;
   }
 }
-
-onMounted(async () => {
-  try {
-    settings.value = await getExtensionSettings();
-  } catch {
-    error.value = 'Could not load settings. Reload this page to retry.';
-  }
-});
 </script>
 
 <template>
-  <main class="bg-neutral-1 text-neutral-9 min-h-screen px-[24px] py-[48px]">
-    <section class="mx-auto w-[min(720px,100%)]">
-      <header>
-        <p class="text-primary-6 text-sm font-bold">Options entrypoint</p>
-        <h1 class="leading-sm mt-[6px] text-[32px] font-extrabold">Extension Settings</h1>
-        <p class="leading-lg text-neutral-6 mt-[10px] text-[16px]">
-          These examples save preferences on this device. They do not send notifications or change
-          the extension badge.
-        </p>
-      </header>
-
-      <fieldset
-        v-if="settings"
+  <main class="mx-auto max-w-lg px-5 py-8 text-slate-900">
+    <h1 class="mb-6 text-xl font-semibold">扩展设置</h1>
+    <form v-if="title !== undefined" @submit.prevent="saveSettings">
+      <label for="title" class="block text-sm font-medium">弹窗标题</label>
+      <input
+        id="title"
+        v-model="title"
+        type="text"
+        :placeholder="name"
         :disabled="saving"
-        @change="clearStatus"
-        class="border-neutral-3 mt-[24px] rounded-xl border bg-white p-[22px] shadow-sm"
-      >
-        <label class="border-neutral-3 flex items-start gap-[12px] border-b pb-[16px]">
-          <input v-model="settings.enableNotifications" class="mt-[4px]" type="checkbox" />
-          <strong class="text-neutral-9 block text-sm">Enable notifications</strong>
-        </label>
-
-        <label class="mt-[16px] flex items-start gap-[12px]">
-          <input v-model="settings.enableBadge" class="mt-[4px]" type="checkbox" />
-          <strong class="text-neutral-9 block text-sm">Enable badge</strong>
-        </label>
-
-        <div class="mt-[24px] flex flex-wrap items-center gap-[10px]">
-          <button
-            class="bg-primary-5 hover:bg-primary-6 inline-flex min-h-[38px] cursor-pointer items-center justify-center rounded-md border-0 px-[16px] text-sm font-bold text-white transition"
-            type="button"
-            @click="saveSettings(settings)"
-          >
-            Save
-          </button>
-          <button
-            class="border-neutral-3 text-neutral-9 hover:border-primary-2 hover:text-primary-6 inline-flex min-h-[38px] cursor-pointer items-center justify-center rounded-md border bg-white px-[16px] text-sm font-bold transition"
-            type="button"
-            @click="saveSettings(defaultSettings)"
-          >
-            Reset
-          </button>
-          <span v-if="saving" role="status" class="text-sm">Saving…</span>
-          <span v-else-if="saved" role="status" class="text-success-6 text-sm font-semibold"
-            >Saved</span
-          >
-        </div>
-      </fieldset>
-      <p v-if="error" role="alert" class="mt-3 text-sm text-red-700">{{ error }}</p>
-    </section>
+        class="focus:border-primary-5 mt-2 w-full rounded-lg border border-slate-300 px-3 py-2 text-base"
+        @input="clearStatus"
+      />
+      <p class="mt-2 text-sm text-slate-600">留空保存可恢复扩展名。重新打开弹窗后生效。</p>
+      <div class="mt-5 flex items-center gap-3">
+        <button
+          type="submit"
+          class="bg-primary-5 hover:bg-primary-6 cursor-pointer rounded-lg px-5 py-2 text-sm font-medium text-white disabled:opacity-60"
+          :disabled="saving"
+        >
+          {{ saving ? '保存中…' : '保存' }}
+        </button>
+        <span v-if="saved" role="status" class="text-sm text-emerald-700">已保存</span>
+      </div>
+    </form>
+    <p v-if="error" role="alert" class="mt-3 text-sm text-red-700">{{ error }}</p>
   </main>
 </template>

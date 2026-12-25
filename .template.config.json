@@ -78,7 +78,7 @@
     "wxt": {
       "name": "wxt",
       "version": "2.0.0",
-      "description": "Chrome Extension development",
+      "description": "WXT browser extension with Vue 3",
       "path": "apps/wxt-template"
     }
   },

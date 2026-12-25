@@ -22,7 +22,7 @@
 
 ## 文件落点
 
-- Vue/Capacitor/WXT 的登录模块放在 `src/modules/auth/`，Electron 放在
+- Vue/Capacitor 的登录模块放在 `src/modules/auth/`，Electron 放在
   `src/renderer/modules/auth/`。
 - Nuxt：登录页通常放 `src/pages/login.vue`，守卫放
   `src/middleware/`，登录态优先 cookie。
@@ -40,7 +40,7 @@
 
 - Nuxt：优先 cookie + middleware。
 - Nest：使用 module/provider/guard/decorator 组合，权限 metadata 跟随项目既有风格。
-- WXT：注意 background/content/popup 的 token 同步。
+- WXT：先明确哪些入口需要登录态，只在实际使用的入口间同步必要状态。
 - uni-app：使用 `uni.getStorageSync` / `uni.setStorageSync`。
 
 ## 必问

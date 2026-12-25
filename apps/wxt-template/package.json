@@ -1,6 +1,6 @@
 {
   "name": "wxt",
-  "description": "Chrome Extension development",
+  "description": "WXT browser extension with Vue 3",
   "version": "2.0.0",
   "type": "module",
   "keywords": [],
@@ -22,12 +22,10 @@
     "format:check": "prettier --check \"src/**/*.{js,mjs,ts,vue,json,css,scss}\""
   },
   "dependencies": {
-    "@wxt-dev/module-vue": "^1.0.2",
-    "wxt": "^0.20.8",
-    "chrome-types": "^0.1.290",
     "vue": "catalog:"
   },
   "devDependencies": {
-    "@types/chrome": "^0.1.12"
+    "@wxt-dev/module-vue": "^1.0.2",
+    "wxt": "^0.20.8"
   }
 }
