@@ -3,7 +3,6 @@ import uni from '@dcloudio/vite-plugin-uni';
 import path from 'node:path';
 import AutoImport from 'unplugin-auto-import/vite';
 
-// https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     uni(),
@@ -20,13 +19,5 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
-  server: {
-    host: '0.0.0.0',
-    port: 9308,
-    open: false,
-    cors: true,
-    hmr: {
-      overlay: false,
-    },
-  },
+  server: { host: 'localhost', port: 9308 },
 });

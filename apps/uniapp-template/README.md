@@ -11,6 +11,9 @@ pnpm install --ignore-workspace --frozen-lockfile
 pnpm dev
 ```
 
+H5 默认在本机的 `9308` 端口预览。同一局域网内的手机需要访问时，使用
+`pnpm dev --host`。
+
 | 目标         | 开发                 | 构建                   |
 | ------------ | -------------------- | ---------------------- |
 | H5           | `pnpm dev`           | `pnpm build:h5`        |
@@ -70,8 +73,9 @@ pnpm build:h5:ssr
 - 在 `src/pages.json` 注册页面。`src/pages/<name>/index.vue`
   负责页面入口，业务组件、状态和接口放在 `src/modules/<name>/`。
 - 模块文案放在 `src/modules/<name>/locales/`，例如
-  `t('demo.title')`。共用文案放在 `src/locales/common/`。新增语言时，在
-  `src/locales/` 添加对应的聚合文件并在 `index.ts` 注册。
+  `t('demo.title')`。共用文案放在
+  `src/locales/common/`。模块文案按目录名自动加载。新增语言时，在
+  `src/locales/index.ts` 注册公共文案，并添加对应的模块文案和切换入口。
 - 跨端页面优先使用 `view`、`text` 等原生组件和 `uni.*`
   API。仅 H5 可用的浏览器对象放在 H5 条件编译分支中。
 

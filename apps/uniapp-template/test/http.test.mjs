@@ -17,12 +17,20 @@ const vite = await createServer({
 after(() => vite.close());
 
 const storage = [];
-globalThis.localStorage = { getItem: () => 'zh-CN', setItem() {} };
+let savedLocale = 'zh-CN';
+globalThis.localStorage = {
+  getItem: () => savedLocale,
+  setItem(key, value) {
+    assert.equal(key, 'locale');
+    savedLocale = value;
+  },
+};
 globalThis.uni = {
   getStorageSync(key) {
     storage.push(key);
     return 'existing';
   },
+  setStorageSync() {},
   removeStorageSync(key) {
     storage.push(key);
   },
@@ -51,6 +59,7 @@ test('默认请求保留接口前缀和当前语言，401 不读取或删除登�
   assert.equal(calls[0].header.Authorization, undefined);
   assert.deepEqual(storage, []);
   switchLanguage('en-US');
+  assert.equal(savedLocale, 'en-US');
   await assert.rejects(http.get('https://other.test/tasks'), { status: 401 });
   assert.equal(calls[1].url, 'https://other.test/tasks');
   assert.equal(calls[1].header['Accept-Language'], 'en-US');
@@ -160,5 +169,6 @@ test('不支持的语言不能覆盖当前界面和请求头', async () => {
   const calls = respond();
   await http.get('/me');
   assert.equal(getCurrentLocale(), 'zh-CN');
+  assert.equal(savedLocale, 'zh-CN');
   assert.equal(calls[0].header['Accept-Language'], 'zh-CN');
 });

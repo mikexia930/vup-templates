@@ -1,8 +1,9 @@
 import { createI18n } from 'vue-i18n';
-import zhCN from './zh-CN';
-import enUS from './en-US';
+import type { DefineLocaleMessage } from 'vue-i18n';
+import zhCN from './common/zh-CN';
+import enUS from './common/en-US';
 
-const messages = { 'zh-CN': zhCN, 'en-US': enUS };
+const messages = { 'zh-CN': { common: zhCN }, 'en-US': { common: enUS } };
 
 function isSupported(locale: unknown): locale is keyof typeof messages {
   return typeof locale === 'string' && Object.prototype.hasOwnProperty.call(messages, locale);
@@ -41,6 +42,18 @@ const i18n = createI18n({
   fallbackLocale: 'en-US',
   messages,
 });
+
+const modules = import.meta.glob<DefineLocaleMessage>('../modules/*/locales/*.ts', {
+  eager: true,
+  import: 'default',
+});
+
+for (const [path, translations] of Object.entries(modules)) {
+  const [, name, locale] = path.match(/modules\/([^/]+)\/locales\/([^/]+)\.ts$/) ?? [];
+  if (name && isSupported(locale)) {
+    i18n.global.mergeLocaleMessage(locale, { [name]: translations });
+  }
+}
 
 export function setStoredLocale(locale: string) {
   if (!isSupported(locale)) return;

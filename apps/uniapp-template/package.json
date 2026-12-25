@@ -40,7 +40,6 @@
   "devDependencies": {
     "@dcloudio/types": "^3.4.8",
     "@dcloudio/vite-plugin-uni": "3.0.0-4030620241128001",
-    "@vue/runtime-core": "3.4.21",
     "sass": "^1.97.2",
     "vite": "^5.4.21",
     "unplugin-auto-import": "^0.18.6",

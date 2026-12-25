@@ -42,9 +42,6 @@ importers:
       '@dcloudio/vite-plugin-uni':
         specifier: 3.0.0-4030620241128001
         version: 3.0.0-4030620241128001(postcss@8.5.35)(rollup@4.55.2)(vite@5.4.21(@types/node@25.0.9)(sass@1.109.0)(terser@5.46.0))(vue@3.4.21(typescript@5.9.3))
-      '@vue/runtime-core':
-        specifier: 3.4.21
-        version: 3.4.21
       sass:
         specifier: ^1.97.2
         version: 1.109.0
