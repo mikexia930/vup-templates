@@ -2,7 +2,12 @@
 
 `examples/pwa` 是一个只演示 `@vup/pwa` 的最小 Vue 示例。
 
-可通过 `vup example pwa` 获取或查看该参考示例。
+在工作区根目录运行 `vup package add pwa`，选择
+`@vup/pwa`。已有该包时跳过此步。再运行 `vup example add pwa`，选择
+`example-pwa`，并在根目录运行 `pnpm install`。
+
+示例按包名加载 `@vup/pwa`，共享包目录可以自定义。Vite 使用
+`--configLoader runner` 加载配置中引用的 TypeScript 源码。
 
 ## 说明
 
@@ -14,8 +19,10 @@
 
 ## 启动
 
+进入示例目录（上例为 `examples/pwa`），运行以下命令。
+
 ```bash
-pnpm --filter example-pwa dev
+pnpm dev
 ```
 
 默认端口：`9392`
@@ -23,8 +30,8 @@ pnpm --filter example-pwa dev
 注意：开发模式默认不会注册 PWA，因此通常看不到浏览器安装入口。请使用构建产物预览验证：
 
 ```bash
-pnpm --filter example-pwa build
-pnpm --filter example-pwa preview -- --host 0.0.0.0 --port 9392
+pnpm build
+pnpm preview --port 9392
 ```
 
 若浏览器仍未显示安装入口，请优先检查：

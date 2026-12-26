@@ -1,9 +1,9 @@
-import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
 
-import { createDefaultPwaIcons, createVupPwaPlugin } from '../../packages/pwa/src/index.ts';
+import { createDefaultPwaIcons, createVupPwaPlugin } from '@vup/pwa';
 
 export default defineConfig({
   root: '.',
@@ -32,8 +32,8 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
-      '@_shared': path.resolve(__dirname, '../../_shared'),
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@_shared': fileURLToPath(new URL('../../_shared', import.meta.url)),
     },
   },
   build: {
