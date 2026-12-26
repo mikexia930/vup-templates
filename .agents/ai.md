@@ -1,68 +1,39 @@
-# AGENTS.md
+# VUP 项目协作
 
-你在 vup 项目中工作。vup 已经提供模板、共享包和目录约定；你的任务不是重新设计技术栈，而是在这些约定内完成改动。
+先确认用户要完成的操作和验收结果，沿着页面状态、接口契约、数据变化和异常反馈检查受影响的调用方。只改本次任务需要的部分。
 
-## 加载顺序
+## 开始工作
 
-每次任务只按下面顺序加载必要上下文：
+1. 读 `.agents/project.md` 和
+   `.agents/_core/rules/core.md`。首次协作或增删应用、包、示例时，根据实际目录和
+   `package.json` 更新项目事实。只读任务仅报告差异。
+2. 先选最相关的一张任务卡，跨领域时按需补读。涉及模块边界时读
+   `.agents/_core/rules/module.md`，依赖或工作区变更读
+   `.agents/_core/rules/filesystem.md`。简单问答和文档修订可直接查看目标文件。
+3. 任务需要平台差异时，只读目标技术栈对应的
+   `.agents/_core/stacks/<stack>.md`。没有对应卡片时（如
+   `component`、`package`），按目标目录的 README、`package.json`
+   和现有代码处理。
 
-1. 先读 `.agents/project.md`，确认当前项目事实。涉及既有决策时，按需查阅根目录
-   `MEMORY.md`。
-2. 再读 `.agents/_core/rules/core.md` 和 `.agents/_core/rules/module.md`。
-3. 根据任务只读一个 `.agents/_core/tasks/*.md`。
-4. 只有 task 明确要求，才读一个 `.agents/_core/stacks/*.md`。
+## 任务卡
 
-禁止一次性读取所有 `tasks/` 或所有 `stacks/`。只加载当前任务需要的文件。
+按需读取 `.agents/_core/tasks/` 下的文件，不批量加载任务卡或技术栈说明。
 
-## 任务路由
+| 任务                       | 文件                        |
+| -------------------------- | --------------------------- |
+| 初始化或添加应用、包、示例 | `add-app.md`                |
+| 新增模块或调整边界         | `add-module.md`             |
+| 修改已有模块               | `change-existing-module.md` |
+| 接口、请求、Mock、响应类型 | `add-api.md`                |
+| 页面、路由、布局、组件     | `add-page.md`               |
+| 登录、鉴权、权限           | `add-auth.md`               |
+| 部署、环境变量、CI         | `deploy.md`                 |
+| 发版、标签、推送前检查     | `release-commit.md`         |
 
-| 用户意图                               | 读取                                            |
-| -------------------------------------- | ----------------------------------------------- |
-| 初始化/添加 app、package、example      | `.agents/_core/tasks/add-app.md`                |
-| 新增业务模块、调整模块边界             | `.agents/_core/tasks/add-module.md`             |
-| 修改已有业务模块                       | `.agents/_core/tasks/change-existing-module.md` |
-| 新增/修改接口、请求、mock、响应类型    | `.agents/_core/tasks/add-api.md`                |
-| 新增页面、路由、布局、组件、CRUD       | `.agents/_core/tasks/add-page.md`               |
-| 登录、token、路由守卫、权限、RBAC      | `.agents/_core/tasks/add-auth.md`               |
-| 部署、环境变量、CI、Docker、Vercel     | `.agents/_core/tasks/deploy.md`                 |
-| 发版、release commit、tag、push 前检查 | `.agents/_core/tasks/release-commit.md`         |
+## 实现与交接
 
-如果任务同时命中多个类别，先读最主要的一个 task；只有实现中确实需要，再读取第二个 task。
-
-## Stack 路由
-
-先根据 `.agents/project.md`
-或实际文件路径判断目标 app 类型。只有 task 要求查看平台差异时，读取一个 stack：
-
-| 类型          | 读取                                |
-| ------------- | ----------------------------------- |
-| Vue SPA       | `.agents/_core/stacks/vue.md`       |
-| Nuxt          | `.agents/_core/stacks/nuxt.md`      |
-| NestJS        | `.agents/_core/stacks/nest.md`      |
-| Electron      | `.agents/_core/stacks/electron.md`  |
-| Capacitor     | `.agents/_core/stacks/capacitor.md` |
-| uni-app       | `.agents/_core/stacks/uniapp.md`    |
-| WXT extension | `.agents/_core/stacks/wxt.md`       |
-| qiankun       | `.agents/_core/stacks/qiankun.md`   |
-| CLI           | `.agents/_core/stacks/cli.md`       |
-| MCP service   | `.agents/_core/stacks/mcp.md`       |
-| VitePress     | `.agents/_core/stacks/vitepress.md` |
-
-Stack 文件只记录 vup 的平台差异，不教框架基础用法。
-
-## 工作原则
-
-- 修改业务功能前，从用户操作出发，核对涉及的页面状态、接口契约和异常反馈，验证完整路径。
-- 涉及依赖或工作区时，查阅 `.agents/_core/rules/filesystem.md`。
-- 只有出现值得长期保留的项目决策时，才创建或更新根目录
-  `MEMORY.md`。记录决定及原因，跳过临时进度和敏感信息。
-- 新增依赖、删除文件、改 workspace 配置、改部署配置前必须说明影响并等用户确认。
-- 小改动直接实现；业务规则、UI 细节、数据结构不明确时再停下来问。
-
-## 常用验证
-
-- 在改动的应用、共享包或示例目录执行 `pnpm type-check`、`pnpm lint` 和
-  `pnpm format:check`，按影响范围补充测试和构建。
-- 修改公共配置时，按 `.agents/project.md` 的命令检查主工作区。
-- `workspaceIsolate: true` 的应用在应用目录内使用
-  `pnpm install --ignore-workspace`，单独验证。
+- 优先沿用现有实现。业务规则、交互或接口契约不明确时先问清。新增依赖、删除文件、修改工作区或部署配置前，说明影响并等待确认。
+- 在目标目录按实际脚本测试、检查和构建。涉及交互时验证用户操作和失败反馈。改动公共配置时按
+  `.agents/project.md` 检查工作区，独立应用单独验证。
+- 交接时说明改了什么、如何验证、还有哪些未验证。涉及既有决策时查阅根目录
+  `MEMORY.md`。有值得长期保留的决定时再创建或更新，写明原因，跳过临时进度和敏感信息。

@@ -52,21 +52,18 @@ pnpm build
   `src/modules/<name>/api/`。按实际接口定义返回类型，多个模块共用时再提取到
   `src/api/types.ts`。
 
-### 请求取消
-
-内置 fetch 适配可传 `AbortController` 的 `signal`。项目若已接入
-[可选的 @vup/http](../../packages/http/README.md)，搜索等场景可显式设置
-`mode: 'takeLatest'` 和固定 `cancelKey`，其他请求默认并行。
+内置 fetch 支持传入 `AbortController` 的 `signal` 取消请求。
 
 ## 可选能力
 
-需要统一 UI 时，用 `vup package add ui` 添加源码，按
-[UI 文档](../../packages/ui/README.md) 声明依赖并注册所需组件。
+在工作区根目录运行下列命令，按需选择对应的包或示例。
 
-专项能力示例已拆到根目录 `examples/`：
+- `vup package add http` 添加 `@vup/http`。接入后，搜索等场景可以用
+  `mode: 'takeLatest'` 和固定 `cancelKey` 取消上次请求，其他请求默认并行。
+- `vup package add ui` 添加 `@vup/ui`。按包内 README 注册所需组件。
+- `vup example add mock`、`vup example add pwa`、`vup example add qiankun`
+  分别添加 MSW、PWA 和微前端子应用示例。
 
-- `vup example add mock`：MSW mock 接入示例（`examples/mock`）
-- `vup example add pwa`：PWA 接入示例（`examples/pwa`）
-- `vup example add qiankun`：qiankun 子应用接入示例（`examples/qiankun`）
-
-更多命令见[工作区 README](../../README.md)。
+添加共享包后，在应用的 `package.json` 中声明对应的 `workspace:*`
+依赖，在根目录运行
+`pnpm install`，再按包内 README 接入。详见[工作区 README](../../README.md)。
