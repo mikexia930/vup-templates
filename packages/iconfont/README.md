@@ -3,10 +3,10 @@
 用 [Iconfont](https://www.iconfont.cn/) 的 **Font class** 资源和 `VIconFont`
 显示图标。组件自动引入 CSS，默认资源含水滴图标 `.icon-shuidi`。
 
-在工作区根目录运行以下命令，选择 `@vup/iconfont`。`web` 是使用方的包名。
+在工作区根目录执行。将 `web` 换成应用包名，已有该功能包时跳过第一条命令。
 
 ```bash
-vup package add iconfont
+vup package add iconfont --template @vup/iconfont
 pnpm --filter web add "@vup/iconfont@workspace:*"
 ```
 

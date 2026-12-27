@@ -3,10 +3,10 @@
 Vue 3 表单用 `v-model` 读写 HTML 字符串。包内复用
 [WangEditor 5 的 Vue 绑定](https://www.wangeditor.com/v5/for-frame.html)，挂载后加载编辑器，离开页面时销毁实例。
 
-在工作区根目录运行以下命令，选择 `@vup/richeditor`。`web` 是使用方的包名。
+在工作区根目录执行。将 `web` 换成应用包名，已有该功能包时跳过第一条命令。
 
 ```bash
-vup package add richeditor
+vup package add richeditor --template @vup/richeditor
 pnpm --filter web add "@vup/richeditor@workspace:*"
 ```
 

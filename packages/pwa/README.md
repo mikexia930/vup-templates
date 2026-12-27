@@ -2,10 +2,10 @@
 
 为 Vite 应用按需开启 PWA。默认预缓存构建出的 HTML、脚本、样式、图标和字体，不缓存业务接口。下面以站点根路径部署为例。
 
-在工作区根目录运行以下命令，选择 `@vup/pwa`。`web` 是使用方的包名。
+在工作区根目录执行。将 `web` 换成应用包名，已有该功能包时跳过第一条命令。
 
 ```bash
-vup package add pwa
+vup package add pwa --template @vup/pwa
 pnpm --filter web add "@vup/pwa@workspace:*" "workbox-window@^7.4.0"
 ```
 
@@ -59,8 +59,8 @@ void registerVupPwa({
 `manifest.webmanifest`、图标和
 `sw.js`，首次安装成功后断网刷新。恢复网络，更新页面并重新构建，在浏览器 Application 面板检查更新，确认提示后应加载新版。
 
-可在已有 `@vup/pwa` 的工作区运行 `vup example add pwa`，选择 `example-pwa`
-后运行 `pnpm install`。示例展示页面提示和更新按钮。
+已有 `@vup/pwa` 时，可依次运行 `vup example add pwa --template example-pwa` 和
+`pnpm install`。示例展示页面提示和更新按钮。
 
 ## 既有接入
 

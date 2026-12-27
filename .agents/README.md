@@ -17,6 +17,10 @@
 
 ## 更新已有指令
 
+先提交或备份项目指令，运行 `vup skill add --help`。若缺少
+`--model`，请先升级 CLI。旧版 `skill update` 可能覆盖
+`project.md`，全量更新还可能移除自定义 skills。
+
 1. 要获取远程新版，先运行 `vup template update` 刷新模板缓存。
 2. 运行 `vup skill update`，按提示选择更新方式。只更新
    `_core/`，全量替换会移除其中额外的文件。项目事实、根目录入口和 `MEMORY.md`
