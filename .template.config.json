@@ -1,83 +1,83 @@
 {
   "name": "vup-templates",
-  "version": "3.10.0",
+  "version": "4.0.0",
   "description": "",
   "apps": {
     "capacitor": {
       "name": "capacitor",
-      "version": "2.0.0",
+      "version": "3.0.0",
       "description": "Cross-platform mobile app development using Capacitor framework",
       "path": "apps/capacitor-template"
     },
     "cli": {
       "name": "cli",
-      "version": "2.0.0",
+      "version": "3.0.0",
       "description": "Command Line Interface development",
       "path": "apps/cli-template"
     },
     "component": {
       "name": "component",
-      "version": "2.0.0",
+      "version": "3.0.0",
       "description": "Tool Components & Vue 3 Library",
       "path": "apps/component-template"
     },
     "electron": {
       "name": "electron",
-      "version": "2.0.0",
+      "version": "3.0.0",
       "description": "Desktop application template",
       "path": "apps/electron-template"
     },
     "mcp": {
       "name": "mcp",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "description": "",
       "path": "apps/mcp-template"
     },
     "nest": {
       "name": "nest",
-      "version": "2.0.0",
+      "version": "3.0.0",
       "description": "Backend Development Template",
       "path": "apps/nest-template"
     },
     "nuxt": {
       "name": "nuxt",
-      "version": "2.1.0",
+      "version": "3.0.0",
       "description": "Web App Development Template",
       "path": "apps/nuxt-template"
     },
     "package": {
       "name": "package",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "description": "Pure TypeScript package template",
       "path": "apps/package-template"
     },
     "qiankun": {
       "name": "qiankun",
-      "version": "2.0.0",
+      "version": "3.0.0",
       "description": "Micro-Frontend Template",
       "path": "apps/qiankun-template"
     },
     "uniapp": {
       "name": "uniapp",
-      "version": "2.1.0",
+      "version": "3.0.0",
       "description": "Mobile Apps & Mini Programs Development",
       "path": "apps/uniapp-template"
     },
     "vitepress": {
       "name": "vitepress",
-      "version": "2.0.0",
+      "version": "3.0.0",
       "description": "VitePress development",
       "path": "apps/vitepress-template"
     },
     "vue": {
       "name": "vue",
-      "version": "2.0.0",
+      "version": "3.0.0",
       "description": "Vue3 development",
       "path": "apps/vue-template"
     },
     "wxt": {
       "name": "wxt",
-      "version": "2.0.0",
+      "version": "3.0.0",
       "description": "WXT browser extension with Vue 3",
       "path": "apps/wxt-template"
     }
@@ -85,37 +85,37 @@
   "packages": {
     "@vup/http": {
       "name": "@vup/http",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "description": "Shared axios-based HTTP client utilities for vup templates",
       "path": "packages/http"
     },
     "@vup/iconfont": {
       "name": "@vup/iconfont",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "description": "IconFont Components",
       "path": "packages/iconfont"
     },
     "@vup/pwa": {
       "name": "@vup/pwa",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "description": "Shared PWA preset and runtime helpers for vup templates",
       "path": "packages/pwa"
     },
     "@vup/richeditor": {
       "name": "@vup/richeditor",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "description": "Rich Editor Component, based on WangEditor",
       "path": "packages/richeditor"
     },
     "@vup/ui": {
       "name": "@vup/ui",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "description": "Vue 3 UI Components, based on Element Plus",
       "path": "packages/ui"
     },
     "@vup/ui-mobile": {
       "name": "@vup/ui-mobile",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "description": "Mobile UI wrapper based on Ionic Vue",
       "path": "packages/ui-mobile"
     }
@@ -123,25 +123,25 @@
   "examples": {
     "example-mock": {
       "name": "example-mock",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "description": "MSW mock example for vup templates",
       "path": "examples/mock"
     },
     "example-pwa": {
       "name": "example-pwa",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "description": "PWA example for vup templates",
       "path": "examples/pwa"
     },
     "example-qiankun": {
       "name": "example-qiankun",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "description": "qiankun example for vup templates",
       "path": "examples/qiankun"
     },
     "example-ui": {
       "name": "example-ui",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "description": "UI packages example for vup templates",
       "path": "examples/ui"
     }
@@ -149,7 +149,7 @@
   "skills": {
     "vup-agent-guidance": {
       "name": "vup-agent-guidance",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "description": "AI Agent Guidance for vup projects",
       "path": ".agents"
     }

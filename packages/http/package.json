@@ -1,7 +1,7 @@
 {
   "name": "@vup/http",
   "description": "Shared axios-based HTTP client utilities for vup templates",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",

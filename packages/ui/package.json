@@ -1,7 +1,7 @@
 {
   "name": "@vup/ui",
   "description": "Vue 3 UI Components, based on Element Plus",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",

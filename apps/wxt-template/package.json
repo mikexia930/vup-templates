@@ -1,7 +1,7 @@
 {
   "name": "wxt",
   "description": "WXT browser extension with Vue 3",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "type": "module",
   "keywords": [],
   "author": "",
