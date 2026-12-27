@@ -8,6 +8,7 @@ Vue 3 移动应用需要 Ionic Vue 时再接入。`VMButton` 是 `IonButton`
 ```bash
 vup package add ui-mobile --template @vup/ui-mobile
 pnpm --filter web add "@vup/ui-mobile@workspace:*"
+pnpm install
 ```
 
 ## 验证按钮和提示

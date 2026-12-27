@@ -8,6 +8,7 @@ Vue 3 表单用 `v-model` 读写 HTML 字符串。包内复用
 ```bash
 vup package add richeditor --template @vup/richeditor
 pnpm --filter web add "@vup/richeditor@workspace:*"
+pnpm install
 ```
 
 ```vue

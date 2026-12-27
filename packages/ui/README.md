@@ -9,6 +9,7 @@ Vue 3.5 及以上的 Vue 3 应用可按需使用桌面组件。`VButton` 对应
 ```bash
 vup package add ui --template @vup/ui
 pnpm --filter web add "@vup/ui@workspace:*"
+pnpm install
 ```
 
 ## 显示一个按钮

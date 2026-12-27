@@ -8,6 +8,7 @@ Vue 模板自带
 ```bash
 vup package add http --template @vup/http
 pnpm --filter web add "@vup/http@workspace:*"
+pnpm install
 ```
 
 ## 接入业务接口

@@ -8,6 +8,7 @@
 ```bash
 vup package add iconfont --template @vup/iconfont
 pnpm --filter web add "@vup/iconfont@workspace:*"
+pnpm install
 ```
 
 ```vue

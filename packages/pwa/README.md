@@ -7,6 +7,7 @@
 ```bash
 vup package add pwa --template @vup/pwa
 pnpm --filter web add "@vup/pwa@workspace:*" "workbox-window@^7.4.0"
+pnpm install
 ```
 
 官方虚拟模块从应用解析
