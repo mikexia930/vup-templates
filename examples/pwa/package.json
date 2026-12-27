@@ -20,6 +20,7 @@
   "dependencies": {
     "@vup/pwa": "workspace:*",
     "vue": "catalog:",
-    "vue-router": "catalog:"
+    "vue-router": "catalog:",
+    "workbox-window": "^7.4.0"
   }
 }

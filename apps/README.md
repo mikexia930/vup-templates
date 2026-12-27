@@ -26,7 +26,7 @@
 
 ## 可选共享包
 
-[@vup/http](../packages/http/README.md)、[@vup/iconfont](../packages/iconfont/README.md)、[@vup/nest-upload](../packages/nest-upload/README.md)、[@vup/pwa](../packages/pwa/README.md)、[@vup/richeditor](../packages/richeditor/README.md)、[@vup/ui](../packages/ui/README.md)、[@vup/ui-mobile](../packages/ui-mobile/README.md)。
+[@vup/http](../packages/http/README.md)、[@vup/iconfont](../packages/iconfont/README.md)、[@vup/pwa](../packages/pwa/README.md)、[@vup/richeditor](../packages/richeditor/README.md)、[@vup/ui](../packages/ui/README.md)、[@vup/ui-mobile](../packages/ui-mobile/README.md)。
 
 ## 专项示例
 

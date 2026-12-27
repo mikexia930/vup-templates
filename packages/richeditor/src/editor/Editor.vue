@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, shallowRef, onMounted, nextTick } from 'vue';
+import type { IDomEditor } from '@wangeditor/editor';
+import type { Component } from 'vue';
+import { nextTick, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue';
 
 import { EditorMode } from './types';
+import '@wangeditor/editor/dist/css/style.css';
 
 const props = withDefaults(
   defineProps<{
     modelValue: string;
-    mode?: EditorMode;
+    mode?: `${EditorMode}`;
     excludeKeys?: string[];
   }>(),
   {
@@ -14,92 +17,65 @@ const props = withDefaults(
     excludeKeys: () => [],
   }
 );
-
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void;
 }>();
 
-// --- 编辑器 ---
-const Editor = shallowRef();
-const Toolbar = shallowRef();
-const isReady = ref(false);
+const components = shallowRef<{ Editor: Component; Toolbar: Component }>();
+const editor = shallowRef<IDomEditor>();
+let disposed = false;
 
 onMounted(async () => {
-  // @ts-expect-error 第三方组件类型错误
-  await import('@wangeditor/editor/dist/css/style.css');
-  // @ts-expect-error 第三方组件类型错误
-  const wangEditor = await import('@wangeditor/editor-for-vue');
-
-  Editor.value = wangEditor.Editor;
-  Toolbar.value = wangEditor.Toolbar;
-
-  await nextTick();
-  isReady.value = true;
+  // WangEditor 依赖浏览器环境，且 Vue 适配包的 exports 未暴露类型声明。
+  // @ts-expect-error @wangeditor/editor-for-vue 5.1.12
+  const binding = await import('@wangeditor/editor-for-vue');
+  if (!disposed) components.value = binding;
 });
 
-// 内容 HTML
-const editorRef = shallowRef();
+function handleCreated(instance: IDomEditor) {
+  if (disposed) instance.destroy();
+  else editor.value = instance;
+}
 
-const toolbarConfig = {
-  excludeKeys: props.excludeKeys,
-};
+// WangEditor 会在 setHtml 后恢复旧选区。仅在外部换文时先失焦，等新内容渲染后定位到文末。
+watch(
+  () => props.modelValue,
+  async (html) => {
+    const instance = editor.value;
+    if (!instance?.isFocused() || html === instance.getHtml()) return;
+    instance.blur();
+    await nextTick();
+    if (!disposed) instance.focus(true);
+  }
+);
 
-const editorConfig = {
-  placeholder: '',
-  MENU_CONF: {
-    uploadImage: {},
-    uploadVideo: {},
-  },
-};
+function handleUpdate(html: string) {
+  if (disposed || html === props.modelValue) return;
+  // 清空时编辑器会保留一个空段落，避免把它重新写进已清空的表单。
+  if (!props.modelValue && editor.value?.isEmpty()) return;
+  emit('update:modelValue', html);
+}
 
 onBeforeUnmount(() => {
-  const editor = editorRef.value;
-  if (editor == null) return;
-  editor.destroy();
+  disposed = true;
+  editor.value?.destroy();
+  editor.value = undefined;
 });
-
-const handleCreated = (editor: any) => {
-  editorRef.value = editor;
-  const htmlValue = props.modelValue || '';
-  if (htmlValue && typeof htmlValue === 'string') {
-    try {
-      editor.setHtml(htmlValue);
-    } catch (error) {
-      try {
-        editor.dangerouslyInsertHtml(htmlValue);
-      } catch (error2) {
-        console.error('HTML DANGEROUSLY INSERT ERROR!', error2);
-      }
-    }
-  }
-};
-
-const handleChange = (editor: any) => {
-  if (!editor) return;
-  try {
-    const html = editor.getHtml();
-    if (typeof html === 'string') {
-      emit('update:modelValue', html);
-    }
-  } catch (error) {
-    console.error('HTML GET ERROR!', error);
-  }
-};
 </script>
 
 <template>
-  <div v-if="isReady">
-    <Toolbar
+  <div v-if="components">
+    <components.Toolbar
       style="border-bottom: 1px solid #ccc"
-      :editor="editorRef"
-      :default-config="toolbarConfig"
+      :editor="editor"
+      :default-config="{ excludeKeys }"
       :mode="mode"
     />
-    <Editor
-      :default-config="editorConfig"
+    <components.Editor
+      :model-value="modelValue"
       :mode="mode"
       @on-created="handleCreated"
-      @on-change="handleChange"
+      @update:model-value="handleUpdate"
     />
   </div>
 </template>

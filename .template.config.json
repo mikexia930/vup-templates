@@ -95,12 +95,6 @@
       "description": "IconFont Components",
       "path": "packages/iconfont"
     },
-    "@vup/nest-upload": {
-      "name": "@vup/nest-upload",
-      "version": "1.0.0",
-      "description": "NestJS Upload Module, support multer",
-      "path": "packages/nest-upload"
-    },
     "@vup/pwa": {
       "name": "@vup/pwa",
       "version": "1.0.0",

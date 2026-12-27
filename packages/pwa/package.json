@@ -13,6 +13,7 @@
   },
   "scripts": {
     "build": "tsc --noEmit",
+    "test": "node --import tsx --test test/runtime.test.mjs",
     "type-check": "tsc --noEmit",
     "lint": "eslint src/ --ext .ts,.js",
     "lint:fix": "eslint src/ --ext .ts,.js --fix",

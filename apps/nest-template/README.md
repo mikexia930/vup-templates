@@ -23,3 +23,14 @@ pnpm start:prod
 
 运行入口为
 `.output/main.js`，需要安装生产依赖。选择数据库后再配置数据源和迁移命令。
+
+## 按需接收文件
+
+使用模板已有的 Express 适配器，在应用目录运行
+`pnpm add -D @types/multer`。在业务 Controller 上用
+`@UseInterceptors(FileInterceptor('file', { limits: { fileSize: 2 * 1024 * 1024 } }))`
+接收单个文件。`FileInterceptor` 从 `@nestjs/platform-express` 导入，方法参数用
+`@UploadedFile(new ParseFilePipe()) file: Express.Multer.File`。客户端以
+`multipart/form-data` 提交 `file`
+字段。按业务需求增加鉴权、内容校验和存储，无需预装数据库。详见
+[Nest 文件上传](https://docs.nestjs.com/techniques/file-upload)。

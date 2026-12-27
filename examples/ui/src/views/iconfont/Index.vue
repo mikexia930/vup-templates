@@ -19,7 +19,8 @@ const router = useRouter();
       </div>
     </div>
     <div class="box-border p-4">
-      <VIconFont icon="shuidi" />
+      <VIconFont icon="shuidi" :size="24" color="#2563eb" />
+      <code>shuidi</code>
     </div>
   </div>
 </template>

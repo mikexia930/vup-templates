@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { onMounted, ref } from 'vue';
+import { getVupPwaState } from '@vup/pwa/runtime';
 
-const isStandalone =
-  window.matchMedia('(display-mode: standalone)').matches ||
-  Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
-
-const modeLabel = computed(() => (isStandalone ? 'Standalone / installed mode' : 'Browser tab'));
+const modeLabel = ref('');
+onMounted(async () => {
+  const { isStandalone } = await getVupPwaState();
+  modeLabel.value = isStandalone ? 'Standalone / installed mode' : 'Browser tab';
+});
 </script>
 
 <template>
@@ -18,8 +19,8 @@ const modeLabel = computed(() => (isStandalone ? 'Standalone / installed mode' :
       <p class="text-primary-6 text-sm font-bold">Example / PWA</p>
       <h1 class="leading-xs text-neutral-9 mt-[8px] text-[36px] font-extrabold">PWA example</h1>
       <p class="leading-lg text-neutral-6 mt-[16px] text-[16px]">
-        This example keeps the setup focused on <code>@vup/pwa</code>: build output generation and
-        runtime registration in production.
+        After the offline notice appears, disconnect and reload this page. Only static assets are
+        cached. API requests still need a network connection.
       </p>
 
       <dl class="mt-[24px] grid gap-[12px] text-sm">
