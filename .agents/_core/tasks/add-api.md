@@ -1,53 +1,18 @@
-# Task: Add API
+# 接口、请求与 Mock
 
-## 何时使用
+从调用方确认请求参数、成功响应和失败处理。对照接口契约和现有实现，缺少影响行为的字段或业务码定义时再询问。
 
-新增或修改请求实例、业务 API、mock handler、接口类型、响应结构时使用。
+## 实现
 
-## 先读
-
-- `.agents/_core/rules/quality.md`
-- `.agents/_core/rules/module.md`
-- 目标 app 对应的 `.agents/_core/stacks/<stack>.md`
-
-## 默认约定
-
-- Vue/Electron/Capacitor/WXT：默认使用模板自带的自包含
-  `src/api/request.ts`（原生 fetch）；项目已接入 `@vup/http`
-  时优先复用，需要共享能力时再用 `vup package add @vup/http` 接入。
-- Nuxt：使用 ofetch / `$fetch` / `useFetch`，不要引入
-  `@vup/http`；内置 demo 数据用 Nitro server route（`src/server/api/*`）。
-- uni-app：使用项目内 `src/libs/http` 适配层。
-- 通用响应类型不要多处重复定义；默认在 `src/api/types.ts` 本地定义，接入
-  `@vup/http` 后再从共享层 re-export。
-
-## 文件落点
-
-- 应用请求适配：`src/api/request.ts`
-- 通用类型：`src/api/types.ts`
-- 模块 API：`src/modules/<module>/api/<resource>.ts`
-- Mock：优先看 `@vup/mock` 或现有 mock 目录
-- Nuxt 例外：API 通常放 `src/api/<resource>.ts`
-- Nest 例外：Controller/Service/DTO 跟随 `src/<module>/`
-- uni-app 例外：请求适配使用 `src/libs/http` 或项目既有封装，业务 API 跟随模块。
-
-## API 命名
-
-- `listUsers`
-- `getUser`
-- `createUser`
-- `updateUser`
-- `deleteUser`
-
-避免 `fetchData`、`handleApi`、`requestUser` 这类含糊命名。
-
-## 禁止
-
-- 不在组件里直接写 axios/fetch 业务请求。
-- 不为单个业务模块重新封装一套 HTTP client。
-- 不把接口返回结构猜成业务事实；字段不确定时问用户。
+- 复用应用已有的请求入口。Vue、Capacitor 和 Electron 默认使用项目内的 fetch 封装，已接入
+  `@vup/http` 时沿用它。uni-app 复用 `src/common/api` 导出的 `http`。
+- 业务接口和类型跟随所属模块，多个模块共用时再提取。按业务动作命名，例如
+  `listUsers`、`updateUser`。组件调用业务接口，避免重复创建客户端。
+- Nuxt 请求放在 `src/api/`，服务端路由放在
+  `src/server/api/`。Nest 的 Controller、Service 和 DTO 跟随 `src/<module>/`。
+- 契约变化时同步调用方、类型、测试和已有 Mock。需要浏览器拦截示例时参考
+  `examples/mock` 的 MSW 用法。
 
 ## 验证
 
-- TypeScript/lint。
-- 有 mock 或接口测试时运行对应测试。
+核对实际请求和返回值，覆盖成功及相关错误分支。涉及页面时，检查空结果、失败提示和重试后的数据。

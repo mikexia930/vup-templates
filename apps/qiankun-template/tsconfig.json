@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "noEmit": true,
+    "types": ["vite/client"],
+    "paths": {
+      "@/*": ["./src/*"],
+      "@_shared/*": ["../../_shared/*"]
+    }
+  },
+  "include": ["src/**/*", "auto-imports.d.ts"]
+}

@@ -1,6 +1,6 @@
 {
   "name": "nuxt",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "description": "Web App Development Template",
   "type": "module",
   "private": true,
@@ -9,19 +9,21 @@
   "license": "MIT",
   "scripts": {
     "build": "nuxt build",
+    "test": "nuxt generate && node --test",
+    "type-check": "vue-tsc --build --noEmit",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "lint": "eslint src/ --ext .vue,.ts,.js",
-    "lint:fix": "eslint src/ --ext .vue,.ts,.js --fix",
-    "format": "prettier --write \"src/**/*.{js,ts,vue,json,css,scss}\"",
-    "format:check": "prettier --check \"src/**/*.{js,ts,vue,json,css,scss}\""
+    "lint": "eslint \"{src,test}/**/*.{vue,ts,js,mjs}\"",
+    "lint:fix": "eslint \"{src,test}/**/*.{vue,ts,js,mjs}\" --fix",
+    "format": "prettier --write \"{src,test,i18n}/**/*.{js,mjs,ts,vue,json,css,scss}\"",
+    "format:check": "prettier --check \"{src,test,i18n}/**/*.{js,mjs,ts,vue,json,css,scss}\""
   },
   "dependencies": {
-    "@element-plus/nuxt": "^1.1.5",
     "@nuxtjs/i18n": "^10.0.6",
-    "@pinia/nuxt": "^0.11.2",
-    "nuxt": "^4.1.0"
+    "nuxt": "^4.1.0",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
   }
 }

@@ -1,28 +1,37 @@
 # @vup/richeditor
 
-基于 WangEditor 的富文本编辑器封装。
+Vue 3 表单用 `v-model` 读写 HTML 字符串。包内复用
+[WangEditor 5 的 Vue 绑定](https://www.wangeditor.com/v5/for-frame.html)，挂载后加载编辑器，离开页面时销毁实例。
 
-WangEditor 官网：https://www.wangeditor.com/
-
-## 安装
+在工作区根目录执行。将 `web` 换成应用包名，已有该功能包时跳过第一条命令。
 
 ```bash
-pnpm add @vup/richeditor
+vup package add richeditor --template @vup/richeditor
+pnpm --filter web add "@vup/richeditor@workspace:*"
+pnpm install
 ```
-
-## 使用方式
 
 ```vue
 <script setup lang="ts">
-import { VRichEditor } from '@vup/richeditor';
+import { ref } from 'vue';
+import { RichEditor } from '@vup/richeditor';
+
+const content = ref('<p>Hello</p>');
 </script>
 
 <template>
-  <VRichEditor v-model="content" />
+  <RichEditor v-model="content" />
+  <button type="button" @click="content = ''">Clear</button>
 </template>
 ```
 
-## 注意事项
+接口返回或切换文章后，直接给 `content.value`
+赋新的 HTML。赋空字符串即可清空。用户编辑时，`update:modelValue`
+会更新同一个值，无需额外监听或调用 `setHtml`。
 
-- 该包依赖 `@vup/ui`，并通过 `peerDependencies` 约束 WangEditor 版本。
-- 具体 API 与扩展能力请参考 WangEditor 官方文档。
+默认工具栏模式为 `default`。需要简化时使用 `mode="simple"`，可用
+`:exclude-keys="['group-video']"` 隐藏菜单。处理外部 HTML 时先按业务规则清洗。
+
+使用 pnpm 默认的自动安装 peer 依赖即可。关闭该选项的项目需提供与包内
+`peerDependencies` 兼容的 Vue、`@wangeditor/editor` 和
+`@wangeditor/editor-for-vue`。可在 UI 示例的 `/ui/richeditor` 验证。

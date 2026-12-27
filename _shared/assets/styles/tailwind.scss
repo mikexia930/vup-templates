@@ -1,12 +1,6 @@
 @use 'tailwindcss';
 @use './theme.scss';
 
-/*
-use this plugins to add forms and typography support
-@plugin '@tailwindcss/forms';
-@plugin '@tailwindcss/typography';
-*/
-
 @theme {
   /* Primary */
   --color-primary-0: var(--vup-primary-0);

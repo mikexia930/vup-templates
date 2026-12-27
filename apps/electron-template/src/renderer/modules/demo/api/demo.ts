@@ -1,8 +1,12 @@
-import type { DemoRuntimeResponse } from './types';
+import type { ElectronRuntimeInfo } from '@/types/electron';
 
-export async function getDemoRuntimeInfo(): Promise<DemoRuntimeResponse> {
+export async function getDemoRuntimeInfo(): Promise<ElectronRuntimeInfo> {
   if (window.electronTemplate?.getRuntimeInfo) {
     return window.electronTemplate.getRuntimeInfo();
+  }
+
+  if (window.location.protocol === 'file:' || window.navigator.userAgent.includes('Electron/')) {
+    throw new Error('Electron bridge unavailable');
   }
 
   return {

@@ -1,5 +1,16 @@
 # Changelog
 
+## VUP 模板 4.0.0（待发布）
+
+- 使用 pnpm
+  10 的默认 Catalog 管理共用版本。应用自行声明直接依赖，uni-app 保持独立安装。新增资源前先将 CLI 升到 4.3.0，再运行
+  `vup template update`。
+- 新模板不再分发 `@vup/mock` 和 `@vup/nest-upload`。改用 `example-mock`
+  的 MSW 示例和 Nest 的 `FileInterceptor`。已有项目可以保留原包。
+- 主动替换源码时，注意 HTTP 默认并行、PWA 状态读取改为异步、UI 使用公开入口。保留项目自己的鉴权、构建和部署配置。更新模板缓存不会替换项目源码。
+- AI 协作指令 2.2.0 保留原有八张任务卡，按任务选读。`vup skill update`
+  只更新核心规则。根目录入口需对比后单独更新，`MEMORY.md` 由项目按需创建。
+
 # [3.10.0](https://github.com/mikexia930/vup-templates/compare/v3.9.0...v3.10.0) (2026-06-22)
 
 ### Features

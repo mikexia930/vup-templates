@@ -1,38 +1,25 @@
-import { defineConfig } from 'vite';
+import { copyFile } from 'node:fs/promises';
 import vue from '@vitejs/plugin-vue';
+import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
-import { resolve } from 'node:path';
 
 export default defineConfig({
   plugins: [
     vue(),
     dts({
-      outDir: '.output',
-      include: ['src/**/*'],
-      exclude: ['**/*.test.*', '**/*.spec.*'],
-      insertTypesEntry: true,
-      copyDtsFiles: false,
       rollupTypes: true,
+      // 同一组具名导出，CommonJS 入口需要对应的 .d.cts 声明。
+      afterBuild: () => copyFile('.output/index.d.ts', '.output/index.d.cts'),
     }),
   ],
   build: {
     outDir: '.output',
     lib: {
-      entry: {
-        index: resolve(__dirname, 'src/index.ts'),
-      },
-      name: 'ComponentLib',
+      entry: 'src/index.ts',
       formats: ['es', 'cjs'],
-      fileName: (format: string, entryName: string) =>
-        format === 'es' ? `${entryName}.es.js` : `${entryName}.cjs`,
+      fileName: 'index',
+      cssFileName: 'style',
     },
-    rollupOptions: {
-      external: ['vue', 'vue-router', 'pinia'],
-      output: {
-        globals: {
-          vue: 'Vue',
-        },
-      },
-    },
+    rollupOptions: { external: ['vue'] },
   },
 });

@@ -4,20 +4,11 @@ import { defineConfig } from 'wxt';
 export default defineConfig({
   srcDir: 'src',
   modules: ['@wxt-dev/module-vue'],
-  dev: {
-    server: {
-      port: 9306,
-      host: '0.0.0.0',
+  manifest: { permissions: ['storage'] },
+  dev: { server: { port: 9306 } },
+  vite: () => ({
+    resolve: {
+      alias: { '@_shared': path.resolve(__dirname, '../../_shared') },
     },
-  },
-  vite: () => {
-    return {
-      plugins: [],
-      resolve: {
-        alias: {
-          '@_shared': path.resolve(__dirname, '../../_shared'),
-        },
-      },
-    };
-  },
+  }),
 });

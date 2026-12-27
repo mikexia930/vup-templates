@@ -1,25 +1,17 @@
 {
   "name": "package",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Pure TypeScript package template",
   "private": true,
   "type": "module",
-  "keywords": [],
-  "author": "",
   "license": "MIT",
   "main": "./.output/index.cjs",
   "module": "./.output/index.js",
   "types": "./.output/index.d.ts",
   "exports": {
     ".": {
-      "types": "./.output/index.d.ts",
       "import": "./.output/index.js",
       "require": "./.output/index.cjs"
-    },
-    "./http": {
-      "types": "./.output/http/index.d.ts",
-      "import": "./.output/http/index.js",
-      "require": "./.output/http/index.cjs"
     }
   },
   "files": [
@@ -29,15 +21,12 @@
     "dev": "tsup --watch",
     "build": "tsup",
     "type-check": "tsc --noEmit",
-    "lint": "eslint src/ --ext .ts,.js",
-    "lint:fix": "eslint src/ --ext .ts,.js --fix",
-    "format": "prettier --write \"src/**/*.{js,ts,json}\"",
-    "format:check": "prettier --check \"src/**/*.{js,ts,json}\"",
-    "prepublishOnly": "npm run build",
-    "publish:npm": "npm publish",
-    "publish:beta": "npm publish --tag beta"
+    "lint": "eslint src/ test/ --ext .mjs,.ts,.js",
+    "lint:fix": "eslint src/ test/ --ext .mjs,.ts,.js --fix",
+    "format": "prettier --write \"{src,test}/**/*.{js,mjs,ts,json}\"",
+    "format:check": "prettier --check \"{src,test}/**/*.{js,mjs,ts,json}\"",
+    "test": "pnpm run build && node --test"
   },
-  "dependencies": {},
   "devDependencies": {
     "tsup": "^8.3.5"
   }

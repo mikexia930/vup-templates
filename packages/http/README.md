@@ -1,117 +1,49 @@
 # @vup/http
 
-基于 `axios` 的共享请求层基础包，服务于 vup-templates 中的 Vue / Electron /
-Capacitor 等模板。
+Vue 模板自带
+`fetch`。多个应用需要统一响应解包、错误处理或取消策略时，再接入这个 Axios 客户端。
 
-## 设计目标
+在工作区根目录执行。将 `web` 换成应用包名，已有该功能包时跳过第一条命令。
 
-- **共享基础能力**：拦截器、错误处理、统一数据解包。
-- **应用保留适配层**：每个应用仍保留
-  `src/api/request.ts`，处理本应用的 token、路由跳转、提示策略。
-- **模块接口就近管理**：业务接口函数继续放在 `src/modules/<name>/api/`。
+```bash
+vup package add http --template @vup/http
+pnpm --filter web add "@vup/http@workspace:*"
+pnpm install
+```
 
-## 快速接入
+## 接入业务接口
+
+在应用的请求入口创建一次客户端。下面将客户端和模块接口放在一起演示。设置
+`VITE_API_BASE_URL=/api` 后，调用 `listTasks('vue')` 应请求 `/api/tasks?q=vue`。
 
 ```ts
 import { createHttpClient } from '@vup/http';
 
-const request = createHttpClient({
-  baseURL: import.meta.env.VITE_API_BASE || '',
-  getAccessToken: () => localStorage.getItem('access_token'),
-  getLocale: () => localStorage.getItem('locale') || 'en_US',
-  onUnauthorized: () => {
-    localStorage.removeItem('access_token');
-    window.location.href = '/login';
-  },
-  onResponseError: (_error, message) => {
-    console.error('[http]', message);
-  },
-  onBusinessError: (_error, message) => {
-    console.warn('[http business]', message);
-  },
-  // 推荐保持默认 true：如果后端返回不符合 ApiResponse，会立即抛错。
-  strictResponse: true,
+export const api = createHttpClient({
+  baseURL: import.meta.env.VITE_API_BASE_URL,
 });
 
-export default request;
-```
-
-## 请求取消（Cancel）
-
-`@vup/http` 支持两类取消能力：
-
-- 单条取消：`request.cancel('your-key')`
-- 批量取消：`request.cancelAll()` 或 `request.cancelAll('scope-name')`
-- 取消判断：`request.isCanceled(error)`
-
-### 配置项（传给每个请求）
-
-```ts
-request.get('/tasks', {
-  mode: 'takeLatest',
-  cancelKey: 'demo:task-list:load',
-  cancelScope: 'demo:task-list',
-  silentCancel: true,
-});
-```
-
-- `mode`：并发策略（`parallel` | `takeLatest` | `takeFirst`）
-- `cancelKey`：请求唯一标识（推荐由业务调用方传入，语义最清晰）
-- `cancelScope`：请求作用域，用于按页面/模块批量取消
-- `silentCancel`：取消时不触发全局错误回调（默认 `true`）
-
-### key 谁来实现
-
-- **推荐：业务调用方显式传
-  `cancelKey`**，因为业务语义最清晰（如“用户列表搜索”）。
-- **HTTP 层负责兜底**：当 `mode` 为 `takeLatest` / `takeFirst` 且未传
-  `cancelKey` 时，自动按 `method + url + params` 生成 key。
-- 结论：业务定义语义，基础层提供通用机制，二者协同。
-
-### key 设计建议
-
-推荐格式：`模块:页面:动作[:参数]`，例如：
-
-- `demo:task-list:load`
-- `user:list:search:keyword`
-
-> 说明：当 `mode` 为 `takeLatest` / `takeFirst` 且未传 `cancelKey`
-> 时，内部会自动用 `method + url + params` 生成 key。
-
-### 默认模式
-
-- GET 请求默认 `takeLatest`（适合查询类场景，避免旧响应覆盖新状态）
-- 非 GET 请求默认 `parallel`（避免写操作被误取消）
-
-### 应用侧错误处理建议
-
-主动取消请求不属于异常故障，建议在应用层静默处理：
-
-```ts
-onResponseError: (error, message) => {
-  if (request.isCanceled(error)) return;
-  console.error('[request]', message);
-};
-```
-
-## 返回结构约定
-
-默认按下面结构解包：
-
-```ts
-interface ApiResponse<T = unknown> {
-  code: number;
-  data?: T;
-  message?: string | null;
+export function listTasks(q: string) {
+  return api.get<{ id: number; title: string }[]>('/tasks', {
+    params: { q },
+    mode: 'takeLatest',
+    cancelKey: 'tasks:search',
+  });
 }
 ```
 
-- 默认 `code === 0` 视为成功。
-- 若你的后端成功码不是 `0`，可通过 `isSuccessCode` 自定义。
-- 默认 `strictResponse: true`，响应结构不符合 `ApiResponse` 会立即抛错。
-- 在 `strictResponse: true` 下，`code` 字段必须存在且为 number；`data` /
-  `message` 允许省略，兼容部分后端返回。
-- 若你的后端存在非标准结构响应，可显式配置 `strictResponse: false`
-  透传原始数据。
-- 当 `code` 非成功码时，会触发
-  `onBusinessError`，便于统一处理业务失败提示或埋点。
+- 从模板的 `fetch` 切换时，将 `query` 改成 `params`。在应用层按需提供
+  `getAccessToken`、`getLocale` 和 `onUnauthorized`，保留自己的登录和跳转逻辑。
+- 默认要求响应带数字 `code`。例如 `{"code":0,"data":[]}`
+  返回空数组。非成功码触发 `onBusinessError` 并抛错，成功码可用 `isSuccessCode`
+  调整。`strictResponse: false` 允许直接返回没有数字 `code`
+  的响应体。网络和 HTTP 错误由 `onResponseError` 处理。
+- 连续搜索时，确认页面只显示最后一次结果。请求默认并行，示例用稳定的 `cancelKey`
+  和 `takeLatest` 取消前一次请求。`takeFirst` 则在同键请求未完成时拒绝新请求。
+
+## 取消请求
+
+用 `api.cancel(key)` 按键取消，或传入 `cancelScope` 后用 `api.cancelAll(scope)`
+按范围取消。不传范围会取消该客户端的全部请求。范围不参与键的匹配。捕获异常时用
+`api.isCanceled(error)` 识别取消。取消默认静默，`silentCancel: false`
+可开启错误回调。

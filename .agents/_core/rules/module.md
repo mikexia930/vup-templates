@@ -15,12 +15,13 @@ architecture：所有业务功能都按业务域拆分模块。统一的是模�
 - 模块内部高内聚：页面、组件、接口、类型、状态、文案优先跟随模块。
 - 模块对外只暴露 public API。
 - 其他模块禁止深引用模块内部实现文件。
-- 模块接入应用必须通过显式注册点完成。
+- 模块通过显式入口或框架的文件路由注册。
 - 删除模块时，必须能列出所有注册点和影响面。
 
 ## 前端默认落点
 
-Vue / Electron renderer / Capacitor / WXT 默认：
+Vue 和 Capacitor 默认使用下列结构。Electron 渲染进程以
+`src/renderer/modules/<module>/` 为模块根目录。
 
 ```
 src/modules/<module>/
@@ -34,6 +35,9 @@ src/modules/<module>/
 ```
 
 只创建当前任务需要的目录，不为了完整性创建空目录。
+
+WXT 按浏览器入口组织。单个入口的业务放在
+`src/entrypoints/<入口>/`，跨入口共用的逻辑放在 `src/common/`。
 
 ## uni-app 落点
 
@@ -73,7 +77,7 @@ src/<module>/
 - i18n aggregation
 - store registration or composable export
 - API / mock handler / type export
-- module public export: `src/modules/<module>/index.ts`
+- 使用模块目录时检查模块入口 `index.ts`
 
 Nest：
 

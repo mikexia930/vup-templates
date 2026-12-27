@@ -1,21 +1,19 @@
 {
   "name": "component",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Tool Components & Vue 3 Library",
   "private": true,
   "type": "module",
-  "keywords": [],
-  "author": "",
   "license": "MIT",
   "main": "./.output/index.cjs",
-  "module": "./.output/index.es.js",
+  "module": "./.output/index.js",
   "types": "./.output/index.d.ts",
   "exports": {
     ".": {
-      "types": "./.output/index.d.ts",
-      "import": "./.output/index.es.js",
+      "import": "./.output/index.js",
       "require": "./.output/index.cjs"
-    }
+    },
+    "./style.css": "./.output/style.css"
   },
   "files": [
     "./.output"
@@ -24,16 +22,16 @@
     "dev": "vite build --watch",
     "build": "vite build",
     "type-check": "vue-tsc --noEmit",
-    "lint": "eslint src/ --ext .vue,.ts,.js",
-    "lint:fix": "eslint src/ --ext .vue,.ts,.js --fix",
-    "format": "prettier --write \"src/**/*.{js,ts,vue,json,css,scss}\"",
-    "format:check": "prettier --check \"src/**/*.{js,ts,vue,json,css,scss}\"",
-    "prepublishOnly": "npm run build",
-    "publish:npm": "npm publish",
-    "publish:beta": "npm publish --tag beta"
+    "lint": "eslint src/ test/ --ext .mjs,.vue,.ts,.js",
+    "lint:fix": "eslint src/ test/ --ext .mjs,.vue,.ts,.js --fix",
+    "format": "prettier --write \"{src,test}/**/*.{js,mjs,ts,vue,json,css,scss}\"",
+    "format:check": "prettier --check \"{src,test}/**/*.{js,mjs,ts,vue,json,css,scss}\"",
+    "test": "pnpm run build && node --test"
   },
   "peerDependencies": {
     "vue": "^3.0.0"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "vue": "catalog:"
+  }
 }

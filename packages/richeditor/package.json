@@ -1,7 +1,7 @@
 {
   "name": "@vup/richeditor",
   "description": "Rich Editor Component, based on WangEditor",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
@@ -15,12 +15,9 @@
     "format": "prettier --write \"src/**/*.{js,ts,vue,json,css,scss}\"",
     "format:check": "prettier --check \"src/**/*.{js,ts,vue,json,css,scss}\""
   },
-  "dependencies": {
-    "@vup/ui": "workspace:*"
-  },
   "peerDependencies": {
     "@wangeditor/editor": "^5.1.23",
-    "@wangeditor/editor-for-vue": "^5.1.12"
-  },
-  "devDependencies": {}
+    "@wangeditor/editor-for-vue": "^5.1.12",
+    "vue": "^3.0.0"
+  }
 }

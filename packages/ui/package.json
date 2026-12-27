@@ -1,11 +1,18 @@
 {
   "name": "@vup/ui",
   "description": "Vue 3 UI Components, based on Element Plus",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./components": "./src/components.ts",
+    "./styles": "./src/styles.ts",
+    "./file-manager": "./src/fileManager/index.ts",
+    "./package.json": "./package.json"
+  },
   "scripts": {
     "dev": "vite build --watch",
     "build": "vite build",
@@ -13,17 +20,13 @@
     "lint": "eslint src/ --ext .vue,.ts,.js",
     "lint:fix": "eslint src/ --ext .vue,.ts,.js --fix",
     "format": "prettier --write \"src/**/*.{js,ts,vue,json,css,scss}\"",
-    "format:check": "prettier --check \"src/**/*.{js,ts,vue,json,css,scss}\"",
-    "prepublishOnly": "npm run build",
-    "publish:npm": "npm publish",
-    "publish:beta": "npm publish --tag beta"
+    "format:check": "prettier --check \"src/**/*.{js,ts,vue,json,css,scss}\""
   },
   "peerDependencies": {
-    "vue": "^3.0.0"
+    "vue": "^3.5.0"
   },
   "dependencies": {
-    "element-plus": "^2.9.10",
+    "element-plus": "^2.14.10",
     "@element-plus/icons-vue": "^2.3.1"
-  },
-  "devDependencies": {}
+  }
 }

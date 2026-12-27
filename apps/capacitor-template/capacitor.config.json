@@ -1,10 +1,5 @@
 {
   "appId": "com.example.app",
   "appName": "capacitor",
-  "webDir": ".output",
-  "plugins": {
-    "SplashScreen": {
-      "launchAutoHide": false
-    }
-  }
+  "webDir": ".output"
 }

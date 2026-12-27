@@ -64,7 +64,7 @@ onMounted(() => {
         MSW mock example
       </h1>
       <p class="leading-lg text-neutral-6 mt-[16px] text-[16px]">
-        This example shows the smallest useful way to start <code>@vup/mock</code> and intercept
+        This example uses MSW to intercept
         <code>/api/template-demo/*</code> during local development.
       </p>
 
@@ -76,6 +76,7 @@ onMounted(() => {
         <button
           class="bg-primary-5 hover:bg-primary-6 inline-flex min-h-[38px] cursor-pointer items-center justify-center rounded-md border-0 px-[16px] text-sm font-bold text-white transition"
           type="button"
+          :disabled="loading"
           @click="loadTasks"
         >
           Reload mocked tasks
@@ -100,9 +101,7 @@ onMounted(() => {
           class="border-neutral-3 bg-neutral-1 rounded-md border p-[14px]"
         >
           <strong class="text-neutral-9 block text-sm font-bold">{{ task.title }}</strong>
-          <span class="text-neutral-6 mt-[4px] block text-sm"
-            >{{ task.owner }} · {{ task.status }}</span
-          >
+          <p class="text-neutral-6 mt-[4px] text-sm">{{ task.owner }} · {{ task.status }}</p>
         </li>
       </ul>
     </section>

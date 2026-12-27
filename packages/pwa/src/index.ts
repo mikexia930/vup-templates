@@ -1,10 +1,10 @@
 import type { VitePWAOptions } from 'vite-plugin-pwa';
 import { VitePWA } from 'vite-plugin-pwa';
 
-import { createVupManifest } from './manifest.ts';
+import { createDefaultPwaIcons, createVupManifest } from './manifest.ts';
 
 export type { CreateVupManifestOptions, VupPwaIcon, VupWebAppManifest } from './manifest';
-export { createDefaultPwaIcons, createVupManifest } from './manifest.ts';
+export { createDefaultPwaIcons, createVupManifest };
 export type { RegisterVupPwaOptions, VupPwaState } from './runtime.ts';
 export {
   activateWaitingVupPwa,
@@ -18,6 +18,7 @@ export interface CreateVupPwaPresetOptions {
   appName: string;
   shortName?: string;
   description?: string;
+  lang?: string;
   swFilename?: string;
   swSrc?: string;
   scope?: string;
@@ -31,6 +32,7 @@ export interface VupPwaPreset {
   injectRegister: 'auto';
   registerType: 'prompt';
   filename: string;
+  scope?: string;
   srcDir?: string;
   strategies: 'generateSW' | 'injectManifest';
   manifest: ReturnType<typeof createVupManifest>;
@@ -50,36 +52,23 @@ export interface CreateVupPwaPluginOptions extends CreateVupPwaPresetOptions {
 
 /**
  * 生成一个可直接交给 vite-plugin-pwa 的默认配置对象。
- * 该包本身不强依赖 vite-plugin-pwa，避免把所有 app 模板都绑定到 PWA 插件。
  */
 export function createVupPwaPreset(options: CreateVupPwaPresetOptions): VupPwaPreset {
-  const {
-    appName,
-    shortName,
-    description,
-    swFilename = 'sw.js',
-    swSrc,
-    scope = '/',
-    startUrl = '/',
-    enableInDev = false,
-    themeColor,
-    backgroundColor,
-  } = options;
+  const { appName, swFilename = 'sw.js', swSrc, enableInDev = false, ...manifest } = options;
+  const scope = manifest.scope ?? '/';
 
   return {
     injectRegister: 'auto',
     registerType: 'prompt',
     filename: swFilename,
+    ...(manifest.scope ? { scope } : {}),
     ...(swSrc ? { srcDir: swSrc } : {}),
     strategies: swSrc ? 'injectManifest' : 'generateSW',
     manifest: createVupManifest({
       name: appName,
-      scope,
-      startUrl,
-      ...(shortName ? { shortName } : {}),
-      ...(description ? { description } : {}),
-      ...(themeColor ? { themeColor } : {}),
-      ...(backgroundColor ? { backgroundColor } : {}),
+      startUrl: scope,
+      icons: createDefaultPwaIcons(`${scope.replace(/\/$/, '')}/pwa`),
+      ...manifest,
     }),
     devOptions: {
       enabled: enableInDev,
@@ -92,8 +81,11 @@ export function createVupPwaPreset(options: CreateVupPwaPresetOptions): VupPwaPr
   };
 }
 
-export function createVupPwaPlugin(options: CreateVupPwaPluginOptions): unknown {
+export function createVupPwaPlugin(options: CreateVupPwaPluginOptions): ReturnType<typeof VitePWA> {
   const { overrides, ...presetOptions } = options;
+  if (overrides?.manifest === false) {
+    throw new Error('@vup/pwa requires a web manifest. Remove overrides.manifest: false.');
+  }
 
   return VitePWA({
     ...createVupPwaPreset(presetOptions),

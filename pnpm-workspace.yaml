@@ -2,4 +2,10 @@ packages:
   - 'apps/*'
   - 'packages/*'
   - 'examples/*'
-  - '!apps/uniapp-*'
+  - '!apps/uniapp-template'
+
+catalog:
+  vue: ^3.5.13
+  vue-router: ^4.5.0
+  pinia: ^3.0.4
+  vue-i18n: ^11.1.11

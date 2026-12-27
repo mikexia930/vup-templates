@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { VButton } from '@vup/ui/components';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
@@ -12,13 +13,14 @@ const router = useRouter();
     >
       <div class="text-neutral-7 text-sm">IconFont</div>
       <div class="text-neutral-7 text-sm">
-        <el-button type="primary" @click="router.push('/')">
+        <VButton type="primary" @click="router.push('/')">
           <span>Back</span>
-        </el-button>
+        </VButton>
       </div>
     </div>
     <div class="box-border p-4">
-      <VIconFont icon="shuidi" />
+      <VIconFont icon="shuidi" :size="24" color="#2563eb" />
+      <code>shuidi</code>
     </div>
   </div>
 </template>

@@ -1,90 +1,77 @@
 # @vup/pwa
 
-`@vup/pwa` 是给 vup
-templates 准备的一层 PWA 能力包，定位是“接入层”，不是完整 app 框架。
+为 Vite 应用按需开启 PWA。默认预缓存构建出的 HTML、脚本、样式、图标和字体，不缓存业务接口。下面以站点根路径部署为例。
 
-它主要做两件事：
+在工作区根目录执行。将 `web` 换成应用包名，已有该功能包时跳过第一条命令。
 
-- 对 `vite-plugin-pwa` 做一层封装，让 app template 只依赖 `@vup/pwa`
-- 提供一份可复用的 PWA 配置预设和运行时助手，方便 `vue-template` 之类的模板接入
-- 提供一组轻量运行时助手，统一处理 `service worker`
-  注册、更新提示、激活等待中的新版本
+```bash
+vup package add pwa --template @vup/pwa
+pnpm --filter web add "@vup/pwa@workspace:*" "workbox-window@^7.4.0"
+pnpm install
+```
 
-## 设计边界
+官方虚拟模块从应用解析
+`workbox-window`，因此将它声明在使用方。将 192×192、512×512 和可遮罩的 512×512
+PNG 放到应用的 `public/pwa/`，依次命名为
+`icon-192.png`、`icon-512.png`、`icon-512-maskable.png`。
 
-- **它增强现有 app template**，而不是替代 `vue-template` / `nuxt-template`
-- **默认只处理静态资源缓存思路**，不默认缓存业务 API
-- **运行时 API 尽量轻量**，避免把业务状态和离线同步逻辑塞进基础包
+## 配置和注册
 
-## 导出能力
+把下面的插件调用加到已有 Vite 配置的 `plugins` 数组，保留 Vue 等现有插件。
 
-- `createVupPwaPlugin()`：直接返回已封装好的 Vite PWA 插件
-- `createVupPwaPreset()`：生成一份可交给 `vite-plugin-pwa` 的默认配置对象
-- `createVupManifest()`：生成 Web App Manifest
-- `registerVupPwa()`：注册 service worker
-- `updateVupPwa()`：主动检查更新
-- `activateWaitingVupPwa()`：通知等待中的新版本立即接管
-- `getVupPwaState()`：读取当前页面的 PWA 基础状态
-
-## 使用方式
-
-### 1. 在 Vite 配置里直接接入
-
-```ts
+```js
 import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
 import { createVupPwaPlugin } from '@vup/pwa';
 
 export default defineConfig({
-  plugins: [
-    vue(),
-    createVupPwaPlugin({
-      appName: 'VUP Vue App',
-      shortName: 'VUP',
-      description: 'Vue template with optional PWA capability',
-    }),
-  ],
+  plugins: [vue(), createVupPwaPlugin({ appName: 'Web', shortName: 'Web' })],
 });
 ```
 
-如果需要覆盖底层 `vite-plugin-pwa` 配置，可以通过 `overrides` 透传。
-
-### 2. 在应用入口注册
+使用 `@vup/pwa/runtime` 中的任何助手，都要在客户端入口显式调用一次
+`registerVupPwa()`。即使只导入
+`getVupPwaState`，插件也可能跳过自动注册脚本。无需另行注册或调用
+`location.reload()`。预设依赖 Web App Manifest，设置 `overrides.manifest: false`
+会在加载配置时报错。
 
 ```ts
-import { registerVupPwa } from '@vup/pwa/runtime';
+import { activateWaitingVupPwa, registerVupPwa } from '@vup/pwa/runtime';
 
-await registerVupPwa({
+void registerVupPwa({
   onOfflineReady() {
-    console.info('[pwa] offline ready');
+    console.info('Ready to use offline');
   },
-  onNeedRefresh() {
-    console.info('[pwa] new version available');
+  onNeedRefresh(registration) {
+    if (window.confirm('New version available. Reload now?')) {
+      void activateWaitingVupPwa(registration);
+    }
+  },
+  onRegisterError(error) {
+    console.error(error);
   },
 });
 ```
 
-### 3. 在发现新版本时触发更新
+## 验证
 
-```ts
-import { activateWaitingVupPwa, updateVupPwa } from '@vup/pwa/runtime';
+开发环境默认关闭。运行应用的
+`pnpm build`，通过 HTTPS 或 localhost 预览产物。检查
+`manifest.webmanifest`、图标和
+`sw.js`，首次安装成功后断网刷新。恢复网络，更新页面并重新构建，在浏览器 Application 面板检查更新，确认提示后应加载新版。
 
-const registration = await registerVupPwa();
+已有 `@vup/pwa` 时，可依次运行 `vup example add pwa --template example-pwa` 和
+`pnpm install`。示例展示页面提示和更新按钮。
 
-await updateVupPwa(registration);
-await activateWaitingVupPwa(registration);
-window.location.reload();
-```
+## 既有接入
 
-## 默认策略建议
-
-- 默认缓存静态资源，不默认缓存 API
-- 开发环境默认关闭 PWA 能力，避免调试被缓存干扰
-- 生产环境通过 UI 提示用户刷新进入新版本
-- 登录态、权限页、用户私有数据保持保守策略
-
-## 后续可扩展方向
-
-- 补充和 `vite-plugin-pwa` 对应的更细粒度 runtime caching preset
-- 提供更新提示组件示例
-- 为 `vue-template` 增加一个可选 `with-pwa` 接入示例
+- 运行时的 `swUrl` 和 `scope` 改由 Vite 插件的 `swFilename` 和 `scope`
+  配置。`swFilename`
+  只接受文件名，不能直接替换任意自定义 URL。子路径部署时同步设置 Vite 的 `base`
+  并检查清单图标路径。用 `lang` 设置语言，`overrides` 透传高级选项。
+- 使用 `await getVupPwaState()`
+  查询当前页面的真实注册状态。已注册的 Worker 可能尚未接管页面。`immediate`
+  控制是否立即注册，主动检查更新请用 `updateVupPwa(registration)`。
+- 参考
+  [Vite PWA 注册策略](https://vite-pwa-org.netlify.app/guide/register-service-worker.html)
+  和 [更新提示](https://vite-pwa-org.netlify.app/guide/prompt-for-update.html)。

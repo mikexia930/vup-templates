@@ -61,9 +61,7 @@ export interface HttpRequestConfig extends AxiosRequestConfig {
    * - takeLatest: 新请求发起前取消同 key 旧请求
    * - takeFirst: 存在同 key 进行中请求时，忽略新请求
    *
-   * 默认策略：
-   * - GET 请求默认 takeLatest（更适合查询类场景）
-   * - 非 GET 请求默认 parallel（避免写操作被误取消）
+   * 默认并行。需要避免旧响应覆盖时，显式指定 takeLatest 和稳定的 cancelKey。
    */
   mode?: 'parallel' | 'takeLatest' | 'takeFirst';
   /**
@@ -108,19 +106,14 @@ function defaultIsSuccessCode(code: number) {
   return code === 0;
 }
 
-interface PendingRequestMeta {
-  key: string;
-  scope?: string | undefined;
+interface PendingRequest {
+  key: string | undefined;
+  scope: string | undefined;
   controller: AbortController;
-  silentCancel: boolean;
+  detach?: () => void;
 }
 
-interface InternalCancelMeta {
-  key: string;
-  controller: AbortController;
-}
-
-type HttpRequestConfigWithMeta = HttpRequestConfig & { _cancelMeta?: InternalCancelMeta };
+type HttpRequestConfigWithMeta = HttpRequestConfig & { _cancelMeta?: PendingRequest };
 
 function createAutoCancelKey(config: HttpRequestConfig) {
   const method = (config.method ?? 'get').toUpperCase();
@@ -130,24 +123,6 @@ function createAutoCancelKey(config: HttpRequestConfig) {
       ? JSON.stringify(config.params)
       : String(config.params ?? '');
   return `${method}:${url}:${params}`;
-}
-
-function resolveRequestMode(config: HttpRequestConfig) {
-  if (config.mode) return config.mode;
-
-  const method = (config.method ?? 'get').toUpperCase();
-  return method === 'GET' ? 'takeLatest' : 'parallel';
-}
-
-function normalizeCancelKey(
-  config: HttpRequestConfig,
-  mode: 'parallel' | 'takeLatest' | 'takeFirst'
-) {
-  if (config.cancelKey) return config.cancelKey;
-
-  if (mode !== 'parallel') return createAutoCancelKey(config);
-
-  return undefined;
 }
 
 function isCanceledError(error: unknown) {
@@ -163,21 +138,6 @@ function isApiResponseShape<T>(payload: unknown): payload is ApiResponse<T> {
   );
 }
 
-function buildInvalidApiResponseMessage(response: AxiosResponse<unknown>) {
-  const requestUrl = response.config?.url ?? '';
-  const isTemplateDemoApi = /\/api\/template-demo(?:\/|$)/.test(requestUrl);
-
-  if (isTemplateDemoApi) {
-    return [
-      `检测到 ${requestUrl} 返回结构不符合 ApiResponse 约定。`,
-      '该示例接口默认要求后端返回 { code, data, message } 结构。',
-      '如果当前项目没有接入示例后端，请改成你自己的接口，或参考 examples/mock 了解本地联调方式。',
-    ].join(' ');
-  }
-
-  return '响应结构不符合 ApiResponse 约定，请检查后端返回格式。';
-}
-
 function unwrapResponseData<T>(
   response: AxiosResponse<ApiResponse<T> | T>,
   isSuccessCode: (code: number) => boolean,
@@ -187,7 +147,7 @@ function unwrapResponseData<T>(
   const payload = response.data;
 
   if (!isApiResponseShape<T>(payload)) {
-    if (strictResponse) throw new Error(buildInvalidApiResponseMessage(response));
+    if (strictResponse) throw new Error('响应结构不符合 ApiResponse 约定，请检查后端返回格式。');
 
     return payload as unknown as T;
   }
@@ -227,30 +187,29 @@ export function createHttpClient(options: CreateHttpClientOptions = {}): HttpCli
     baseURL,
     timeout,
   });
-  const pendingRequestMap = new Map<string, PendingRequestMeta>();
+  // 并行请求即使 key 相同也要独立跟踪，确保能按页面一次取消全部请求。
+  const pending = new Set<PendingRequest>();
 
-  function clearPendingByKey(key: string, controller?: AbortController) {
-    const current = pendingRequestMap.get(key);
-    if (!current) return;
-    // 避免旧请求返回时误删新请求映射。
-    if (controller && current.controller !== controller) return;
-    pendingRequestMap.delete(key);
+  function release(request?: PendingRequest) {
+    if (!request) return;
+    request.detach?.();
+    pending.delete(request);
+  }
+
+  function cancelMatching(matches: (request: PendingRequest) => boolean) {
+    for (const request of pending) {
+      if (!matches(request)) continue;
+      release(request);
+      request.controller.abort();
+    }
   }
 
   function cancel(key: string) {
-    const pending = pendingRequestMap.get(key);
-    if (!pending) return;
-    pending.controller.abort();
-    pendingRequestMap.delete(key);
+    cancelMatching((request) => request.key === key);
   }
 
   function cancelAll(scope?: string) {
-    pendingRequestMap.forEach((pending, key) => {
-      if (!scope || pending.scope === scope) {
-        pending.controller.abort();
-        pendingRequestMap.delete(key);
-      }
-    });
+    cancelMatching((request) => !scope || request.scope === scope);
   }
 
   instance.interceptors.request.use((config: InternalAxiosRequestConfig) => {
@@ -264,68 +223,41 @@ export function createHttpClient(options: CreateHttpClientOptions = {}): HttpCli
     if (locale) headers.set('Accept-Language', locale);
 
     nextConfig.headers = headers;
-    const mode = resolveRequestMode(nextConfig);
-    const cancelKey = normalizeCancelKey(nextConfig, mode);
-    nextConfig.mode = mode;
-
-    if (cancelKey && mode === 'takeLatest') cancel(cancelKey);
-
-    if (cancelKey) {
-      const existing = pendingRequestMap.get(cancelKey);
-      if (existing && mode === 'takeFirst') {
-        // takeFirst 场景下，若已有同 key 请求在进行中，当前请求直接中断。
-        const controller = new AbortController();
-        controller.abort();
-        nextConfig.signal = controller.signal;
-        nextConfig.silentCancel = nextConfig.silentCancel ?? true;
-        return nextConfig;
-      }
-
-      const controller = new AbortController();
-      const externalSignal = nextConfig.signal;
-
-      if (externalSignal) {
-        if (externalSignal.aborted) {
-          controller.abort();
-        } else if (typeof externalSignal.addEventListener === 'function') {
-          externalSignal.addEventListener('abort', () => controller.abort(), { once: true });
-        }
-      }
-
-      nextConfig.signal = controller.signal;
-      nextConfig._cancelMeta = {
-        key: cancelKey,
-        controller,
-      };
-
-      const pendingMeta: PendingRequestMeta = {
-        key: cancelKey,
-        controller,
-        silentCancel: nextConfig.silentCancel ?? true,
-      };
-      if (nextConfig.cancelScope) pendingMeta.scope = nextConfig.cancelScope;
-
-      pendingRequestMap.set(cancelKey, pendingMeta);
+    const mode = nextConfig.mode ?? 'parallel';
+    const key =
+      nextConfig.cancelKey || (mode === 'parallel' ? undefined : createAutoCancelKey(nextConfig));
+    if (key && mode === 'takeLatest') cancel(key);
+    if (key && mode === 'takeFirst' && Array.from(pending).some((request) => request.key === key)) {
+      nextConfig.signal = AbortSignal.abort();
+      return nextConfig;
     }
 
+    const controller = new AbortController();
+    const request: PendingRequest = { key, scope: nextConfig.cancelScope, controller };
+    const signal = nextConfig.signal;
+    if (signal?.aborted) {
+      controller.abort();
+    } else if (signal?.addEventListener) {
+      const abort = () => controller.abort();
+      signal.addEventListener('abort', abort, { once: true });
+      request.detach = () => signal.removeEventListener?.('abort', abort);
+    }
+
+    nextConfig.signal = controller.signal;
+    nextConfig._cancelMeta = request;
+    pending.add(request);
     return nextConfig;
   });
 
   instance.interceptors.response.use(
     (response) => {
-      const config = response.config as HttpRequestConfigWithMeta;
-      const cancelMeta = config._cancelMeta;
-      if (cancelMeta) clearPendingByKey(cancelMeta.key, cancelMeta.controller);
+      release((response.config as HttpRequestConfigWithMeta)._cancelMeta);
       return response;
     },
     (error: AxiosError) => {
       const config = error.config as HttpRequestConfigWithMeta | undefined;
-      const cancelMeta = config?._cancelMeta;
-      const pending = cancelMeta ? pendingRequestMap.get(cancelMeta.key) : undefined;
-
-      if (cancelMeta) clearPendingByKey(cancelMeta.key, cancelMeta.controller);
-
-      const silentCancel = config?.silentCancel ?? pending?.silentCancel ?? true;
+      release(config?._cancelMeta);
+      const silentCancel = config?.silentCancel ?? true;
       if (isCanceledError(error) && silentCancel) return Promise.reject(error);
 
       const message = normalizeAxiosErrorMessage(error);

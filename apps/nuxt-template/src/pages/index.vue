@@ -1,5 +1,6 @@
 <script setup lang="ts">
-await navigateTo('/demo', { replace: true });
+const localePath = useLocalePath();
+await navigateTo(localePath('/demo'), { replace: true });
 </script>
 
 <template>

@@ -3,7 +3,7 @@
 `examples/qiankun` 是 qiankun 子应用接入示例，用于配合 `apps/qiankun-template`
 验证挂载、路由 base、状态下发和子应用上报。
 
-可通过 `vup example qiankun` 获取或查看该参考示例。
+可通过 `vup example add qiankun` 获取或查看该参考示例。
 
 ## 说明
 
@@ -17,14 +17,11 @@
 ## 启动
 
 ```bash
-pnpm --filter example-qiankun dev
+pnpm --dir examples/qiankun dev
 ```
 
-默认端口：`9393`
-
-如果你用宿主应用联调这个子应用，请把宿主里的 `entry` 指向
-`http://localhost:9393`。该端口已经和正式模板 `apps/qiankun-template` 的 `9307`
-错开，避免本地调试时冲突。
+在基座应用目录的 `.env.local` 中设置
+`VITE_QIANKUN_CHILD_ENTRY=http://localhost:9393`，然后重启基座。若端口被占用，使用子应用实际启动地址。
 
 ## 关键文件
 

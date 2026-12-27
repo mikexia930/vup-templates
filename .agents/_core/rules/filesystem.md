@@ -3,10 +3,18 @@
 ## 不要手工改语义内容
 
 - `.template.config.json`
-- `pnpm-workspace.yaml` / `pnpm.workspace.yaml`
 - 根 `eslint.config.js`
 - 根 `postcss.config.js`
-- 自动生成的 lockfile，除非依赖安装确实需要
+- 锁文件由 pnpm 生成，随依赖变更一并检查。
+
+## 依赖与工作区
+
+- 以 `pnpm-workspace.yaml` 的 `packages` 确认成员范围。调整 `catalog`
+  时保留无关配置。
+- 共同升级的依赖用 `catalog:`，单个应用专用依赖直接写版本。内部包用
+  `workspace:*`，组件的 `peerDependencies` 保留兼容范围。
+- 新增资源前核对需要的 Catalog 条目和版本要求。发生冲突时说明影响，确认后再调整，不自动替换项目版本。
+- `workspaceIsolate: true` 的应用独立维护依赖和锁文件，不引用根 Catalog。
 
 ## 文件落点
 

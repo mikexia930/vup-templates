@@ -1,178 +1,44 @@
 # @vup/ui
 
-UI 组件库，默认基于 Element
-Plus 的部分组件封装，提供常用业务组件与方法型 API。如果你希望替换为其它组件库，可按需替换对应实现。
+Vue 3.5 及以上的 Vue 3 应用可按需使用桌面组件。`VButton` 对应
+`ElButton`，属性、事件和插槽沿用
+[Element Plus](https://element-plus.org/)。完整别名见包内 `src/components.ts`。
 
-`@vup/ui` 的定位是 Element Plus 的 V 前缀适配层：业务应用统一使用 `V*`
-组件，避免直接和 `El*` 耦合。除自定义业务组件外，组件 props / events /
-slots 默认遵循 Element Plus 官方文档。
-
-## 安装
+在工作区根目录执行。将 `web` 换成应用包名，已有该功能包时跳过第一条命令。
 
 ```bash
-pnpm add @vup/ui
+vup package add ui --template @vup/ui
+pnpm --filter web add "@vup/ui@workspace:*"
+pnpm install
 ```
 
-默认已内置 Element Plus 相关依赖，业务应用通常不需要再单独安装 `element-plus` 与
-`@element-plus/icons-vue`。
+## 显示一个按钮
 
-## 全局注册
-
-```ts
-import { createApp } from 'vue';
-import App from './App.vue';
-import VUI from '@vup/ui';
-
-const app = createApp(App);
-app.use(VUI);
-app.mount('#app');
-```
-
-## 按需使用
+在应用入口导入一次 `import '@vup/ui/styles'`，加载 Element
+Plus 全量样式和工作区主题。页面从组件入口导入按钮。
 
 ```vue
 <script setup lang="ts">
-import { VButton } from '@vup/ui';
+import { VButton } from '@vup/ui/components';
 </script>
 
 <template>
-  <VButton type="primary">Primary</VButton>
+  <VButton type="primary">Save</VButton>
 </template>
 ```
 
-## 方法型 API
+启动应用后应看到带主题色的按钮。若只有文字或原生按钮样式，检查样式入口。`@vup/ui/components`
+只导出组件。已有按需样式方案时可以沿用，应用直接导入上游样式时需声明
+`element-plus`。
 
-```ts
-import { VMessage, VMessageBox, VNotification, VLoading } from '@vup/ui';
+## 其他入口
 
-VMessage.success('ok');
-VNotification({ title: '提示', message: '内容' });
-```
-
-## 可用组件
-
-### 基础组件
-
-| VUP 组件  | Element Plus |
-| --------- | ------------ |
-| `VButton` | `ElButton`   |
-| `VIcon`   | `ElIcon`     |
-| `VLink`   | `ElLink`     |
-| `VText`   | `ElText`     |
-
-### 表单组件
-
-| VUP 组件         | Element Plus      |
-| ---------------- | ----------------- |
-| `VInput`         | `ElInput`         |
-| `VInputNumber`   | `ElInputNumber`   |
-| `VSelect`        | `ElSelect`        |
-| `VOption`        | `ElOption`        |
-| `VCheckbox`      | `ElCheckbox`      |
-| `VCheckboxGroup` | `ElCheckboxGroup` |
-| `VRadio`         | `ElRadio`         |
-| `VRadioGroup`    | `ElRadioGroup`    |
-| `VSwitch`        | `ElSwitch`        |
-| `VDatePicker`    | `ElDatePicker`    |
-| `VTimePicker`    | `ElTimePicker`    |
-| `VUpload`        | `ElUpload`        |
-| `VForm`          | `ElForm`          |
-| `VFormItem`      | `ElFormItem`      |
-| `VCascader`      | `ElCascader`      |
-| `VColorPicker`   | `ElColorPicker`   |
-| `VRate`          | `ElRate`          |
-| `VSlider`        | `ElSlider`        |
-| `VTransfer`      | `ElTransfer`      |
-
-### 数据展示
-
-| VUP 组件            | Element Plus         |
-| ------------------- | -------------------- |
-| `VTable`            | `ElTable`            |
-| `VTableColumn`      | `ElTableColumn`      |
-| `VTag`              | `ElTag`              |
-| `VTree`             | `ElTree`             |
-| `VPagination`       | `ElPagination`       |
-| `VBadge`            | `ElBadge`            |
-| `VAvatar`           | `ElAvatar`           |
-| `VCard`             | `ElCard`             |
-| `VCarousel`         | `ElCarousel`         |
-| `VCarouselItem`     | `ElCarouselItem`     |
-| `VCollapse`         | `ElCollapse`         |
-| `VCollapseItem`     | `ElCollapseItem`     |
-| `VDescriptions`     | `ElDescriptions`     |
-| `VDescriptionsItem` | `ElDescriptionsItem` |
-| `VEmpty`            | `ElEmpty`            |
-| `VImage`            | `ElImage`            |
-| `VProgress`         | `ElProgress`         |
-| `VResult`           | `ElResult`           |
-| `VSkeleton`         | `ElSkeleton`         |
-| `VSkeletonItem`     | `ElSkeletonItem`     |
-| `VTimeline`         | `ElTimeline`         |
-| `VTimelineItem`     | `ElTimelineItem`     |
-
-### 反馈组件
-
-| VUP 组件        | Element Plus     |
-| --------------- | ---------------- |
-| `VDialog`       | `ElDialog`       |
-| `VDrawer`       | `ElDrawer`       |
-| `VPopconfirm`   | `ElPopconfirm`   |
-| `VPopover`      | `ElPopover`      |
-| `VTooltip`      | `ElTooltip`      |
-| `VAlert`        | `ElAlert`        |
-| `VMessage`      | `ElMessage`      |
-| `VMessageBox`   | `ElMessageBox`   |
-| `VNotification` | `ElNotification` |
-| `VLoading`      | `ElLoading`      |
-
-### 导航组件
-
-| VUP 组件          | Element Plus       |
-| ----------------- | ------------------ |
-| `VMenu`           | `ElMenu`           |
-| `VMenuItem`       | `ElMenuItem`       |
-| `VSubMenu`        | `ElSubMenu`        |
-| `VTabs`           | `ElTabs`           |
-| `VTabPane`        | `ElTabPane`        |
-| `VBreadcrumb`     | `ElBreadcrumb`     |
-| `VBreadcrumbItem` | `ElBreadcrumbItem` |
-| `VDropdown`       | `ElDropdown`       |
-| `VDropdownMenu`   | `ElDropdownMenu`   |
-| `VDropdownItem`   | `ElDropdownItem`   |
-| `VSteps`          | `ElSteps`          |
-| `VStep`           | `ElStep`           |
-
-### 布局组件
-
-| VUP 组件     | Element Plus  |
-| ------------ | ------------- |
-| `VContainer` | `ElContainer` |
-| `VHeader`    | `ElHeader`    |
-| `VAside`     | `ElAside`     |
-| `VMain`      | `ElMain`      |
-| `VFooter`    | `ElFooter`    |
-| `VRow`       | `ElRow`       |
-| `VCol`       | `ElCol`       |
-| `VSpace`     | `ElSpace`     |
-| `VDivider`   | `ElDivider`   |
-
-### 自定义业务组件
-
-| 组件         | 说明                       |
-| ------------ | -------------------------- |
-| `VFileList`  | 文件列表、上传、选择与分页 |
-| `VFileModal` | 基于弹窗的文件选择器       |
-
-同时导出文件类型：
-
-```ts
-import type { IFileSelectItem, VFileProps } from '@vup/ui';
-import { EFileType, FileTypeSuffixes } from '@vup/ui';
-```
-
-## 注意事项
-
-- 组件全局注册使用文件名作为组件名（如 `VButton`、`VModal`）。
-- 模板中建议统一使用 `V*` 组件，避免和 `El*` 混用，保持 UI 层抽象一致。
-- Element Plus 官方文档：https://element-plus.org/ ，具体用法请参考官方文档。
+- 从 `@vup/ui` 导入 `VMessage`、`VMessageBox`、`VLoading` 或 `VNotification`
+  会加载完整样式。全局注册仍可用 `import VUI from '@vup/ui'`，在挂载前调用
+  `app.use(VUI)`。
+- 从 `@vup/ui/file-manager` 导入 `VFileList`、`VFileModal` 和类型
+  `IFileSelectItem`。组件依赖 Tailwind 布局和 Element
+  Plus 样式。由应用处理上传、删除和翻页。
+- `VFileList` 搜索当前页。`select` 返回选择列表，`deselect` 返回移除的文件，超过
+  `limit` 时替换最早选择的文件。仅在 `VFileModal` 触发 `selected`
+  后写回结果，取消时保留原选择。可在 `example-ui` 的 `/ui/fileManager` 验证。

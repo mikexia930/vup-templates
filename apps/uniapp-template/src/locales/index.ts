@@ -1,71 +1,82 @@
 import { createI18n } from 'vue-i18n';
-import zhCN from './zh-CN';
-import enUS from './en-US';
+import type { DefineLocaleMessage } from 'vue-i18n';
+import zhCN from './common/zh-CN';
+import enUS from './common/en-US';
 
-// 获取系统语言
-const getSystemLocale = () => {
-  // #ifdef H5
-  const h5Lang = navigator.language || 'en-US';
-  return h5Lang.startsWith('zh') ? 'zh-CN' : 'en-US';
-  // #endif
+const messages = { 'zh-CN': { common: zhCN }, 'en-US': { common: enUS } };
 
-  // #ifndef H5
-  const systemInfo = uni.getSystemInfoSync();
-  const uniLang = systemInfo.language || 'zh-CN';
-  return uniLang.startsWith('zh') ? 'zh-CN' : 'en-US';
-  // #endif
-};
+function isSupported(locale: unknown): locale is keyof typeof messages {
+  return typeof locale === 'string' && Object.prototype.hasOwnProperty.call(messages, locale);
+}
 
-// 从本地存储获取用户设置的语言
-const getStoredLocale = () => {
+function getInitialLocale() {
   try {
     // #ifdef H5
-    return localStorage.getItem('locale') || getSystemLocale();
+    const stored = localStorage.getItem('locale');
+    if (isSupported(stored)) return stored;
     // #endif
 
     // #ifndef H5
-    return uni.getStorageSync('locale') || getSystemLocale();
+    const saved = uni.getStorageSync('locale');
+    if (isSupported(saved)) return saved;
     // #endif
-  } catch (error) {
-    return getSystemLocale();
+  } catch {
+    // 存储不可用时仍按系统语言启动。
   }
-};
 
-// 保存语言设置到本地存储
-export const setStoredLocale = (locale: string) => {
+  // #ifdef H5
+  return typeof navigator !== 'undefined' && navigator.language?.startsWith('zh')
+    ? 'zh-CN'
+    : 'en-US';
+  // #endif
+
+  // #ifndef H5
+  const language = uni.getSystemInfoSync().language || 'zh-CN';
+  return language.startsWith('zh') ? 'zh-CN' : 'en-US';
+  // #endif
+}
+
+const i18n = createI18n({
+  legacy: false,
+  locale: getInitialLocale(),
+  fallbackLocale: 'en-US',
+  messages,
+});
+
+const modules = import.meta.glob<DefineLocaleMessage>('../modules/*/locales/*.ts', {
+  eager: true,
+  import: 'default',
+});
+
+for (const [path, translations] of Object.entries(modules)) {
+  const [, name, locale] = path.match(/modules\/([^/]+)\/locales\/([^/]+)\.ts$/) ?? [];
+  if (name && isSupported(locale)) {
+    i18n.global.mergeLocaleMessage(locale, { [name]: translations });
+  }
+}
+
+export function setStoredLocale(locale: string) {
+  if (!isSupported(locale)) return;
   try {
     // #ifdef H5
     localStorage.setItem('locale', locale);
     // #endif
-
     // #ifndef H5
     uni.setStorageSync('locale', locale);
     // #endif
   } catch (error) {
     console.warn('Failed to save locale:', error);
   }
-};
+}
 
-// 创建 i18n 实例
-const i18n = createI18n({
-  legacy: false, // 使用 Composition API 模式
-  locale: getStoredLocale(),
-  fallbackLocale: 'en-US',
-  messages: {
-    'zh-CN': zhCN,
-    'en-US': enUS,
-  },
-});
-
-// 语言切换函数
-export const switchLanguage = (locale: string) => {
+export function switchLanguage(locale: string) {
+  if (!isSupported(locale)) return;
   i18n.global.locale.value = locale;
   setStoredLocale(locale);
-};
+}
 
-// 获取当前语言
-export const getCurrentLocale = () => {
+export function getCurrentLocale() {
   return i18n.global.locale.value;
-};
+}
 
 export default i18n;

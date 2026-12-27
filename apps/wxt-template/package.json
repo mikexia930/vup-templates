@@ -1,7 +1,7 @@
 {
   "name": "wxt",
-  "description": "Chrome Extension development",
-  "version": "2.0.0",
+  "description": "WXT browser extension with Vue 3",
+  "version": "3.0.0",
   "type": "module",
   "keywords": [],
   "author": "",
@@ -10,21 +10,22 @@
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
     "build": "wxt build",
+    "test": "node --import tsx --test",
+    "type-check": "vue-tsc --noEmit",
     "build:firefox": "wxt build -b firefox",
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "postinstall": "wxt prepare",
-    "lint": "eslint src/ --ext .vue,.ts,.js",
-    "lint:fix": "eslint src/ --ext .vue,.ts,.js --fix",
-    "format": "prettier --write \"src/**/*.{js,ts,vue,json,css,scss}\"",
-    "format:check": "prettier --check \"src/**/*.{js,ts,vue,json,css,scss}\""
+    "lint": "eslint src/ --ext .vue,.ts,.js,.mjs",
+    "lint:fix": "eslint src/ --ext .vue,.ts,.js,.mjs --fix",
+    "format": "prettier --write \"src/**/*.{js,mjs,ts,vue,json,css,scss}\"",
+    "format:check": "prettier --check \"src/**/*.{js,mjs,ts,vue,json,css,scss}\""
   },
   "dependencies": {
-    "@wxt-dev/module-vue": "^1.0.2",
-    "wxt": "^0.20.8",
-    "chrome-types": "^0.1.290"
+    "vue": "catalog:"
   },
   "devDependencies": {
-    "@types/chrome": "^0.1.12"
+    "@wxt-dev/module-vue": "^1.0.2",
+    "wxt": "^0.20.8"
   }
 }

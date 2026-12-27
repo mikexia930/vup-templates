@@ -1,49 +1,18 @@
-# Project Facts
+# 项目事实
 
-本文件记录当前 vup 项目的事实。AI 开始任务前先读这里，再查实际文件确认。
+核对 `pnpm-workspace.yaml` 和 `apps/`、`packages/`、`examples/` 下实际存在的
+`package.json`。按目录、包名和技术栈补充下表，标明独立安装的应用。移除已删除成员的条目，保留其他项目说明。`.template.config.json`
+仅是可选资源清单。
 
-## Apps
+## 已接入的成员
 
-<!-- 示例：
-- `apps/admin`: vue
-- `apps/api`: nest
--->
+| 目录 | 包名 | 技术栈或用途 | 安装方式 |
+| ---- | ---- | ------------ | -------- |
 
-## Packages
+## 常用命令
 
-<!-- 示例：
-- `packages/http`: @vup/http
-- `packages/ui`: @vup/ui
--->
-
-## Examples
-
-<!-- 示例：
-- `examples/mock`: mock 接入示例
--->
-
-## Commands
-
-- install: `pnpm install`
-- lint all: `pnpm lint:all`
-- build all: `pnpm build:all`
-
-## Module Style
-
-- Architecture: module-first
-- Frontend modules: `src/modules/<module>/`
-- uni-app pages: `src/pages/<page>/index.vue` as thin entries, business in
-  `src/modules/<module>/`
-- Nest modules: `src/<module>/`, not `src/modules/<module>/`
-
-## Reference Style
-
-- Follow existing modules in this project first.
-- If this project intentionally follows a reference implementation, record its
-  path/name here.
-
-## Notes
-
-- 如果本文件与实际目录不一致，以实际目录和 `package.json`
-  为准，并在本文件补充事实。
-- `workspaceIsolate: true` 的应用在应用目录内独立安装和运行命令。
+- 根目录运行 `pnpm install`。主工作区检查用
+  `pnpm type-check:all`、`pnpm lint:all` 和 `pnpm format:check:all`，构建用
+  `pnpm build:all`。
+- 成员的启动和测试命令以其 `package.json` 为准。独立应用在自身目录执行
+  `pnpm install --ignore-workspace`，单独检查和构建。

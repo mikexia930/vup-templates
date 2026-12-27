@@ -1,15 +1,13 @@
 ---
 layout: home
 hero:
-  name: 'VUP -> 1.5x'
-  text: 'Skip complex configurations, focus on business logic development'
-  tagline: 'Built with modern technologies, ready to use out of the box'
+  name: Project docs
+  tagline: Write your first Markdown page and preview it in English and Chinese.
   image:
     src: /images/vitepress.svg
+    alt: VitePress
   actions:
     - theme: brand
-      text: Documentation
+      text: Quick Start
       link: /en/docs
 ---
-
-<Demo />

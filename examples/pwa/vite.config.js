@@ -1,9 +1,9 @@
-import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';
 
-import { createDefaultPwaIcons, createVupPwaPlugin } from '../../packages/pwa/src/index.ts';
+import { createVupPwaPlugin } from '@vup/pwa';
 
 export default defineConfig({
   root: '.',
@@ -13,27 +13,13 @@ export default defineConfig({
       appName: 'VUP PWA Example',
       shortName: 'PWA Example',
       description: 'A minimal PWA example based on @vup/pwa',
-      overrides: {
-        injectRegister: false,
-        manifest: {
-          name: 'VUP PWA Example',
-          short_name: 'PWA Example',
-          description: 'A minimal PWA example based on @vup/pwa',
-          theme_color: '#0f172a',
-          background_color: '#ffffff',
-          display: 'standalone',
-          start_url: '/',
-          scope: '/',
-          lang: 'en-US',
-          icons: createDefaultPwaIcons(),
-        },
-      },
+      lang: 'en-US',
     }),
   ],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
-      '@_shared': path.resolve(__dirname, '../../_shared'),
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+      '@_shared': fileURLToPath(new URL('../../_shared', import.meta.url)),
     },
   },
   build: {

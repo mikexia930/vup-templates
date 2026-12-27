@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import VFileList from './VFileList.vue';
 import type { VFileProps } from './types';
-import { VDialog, VButton } from '../index';
+import { VDialog, VButton } from '../components';
 
 defineOptions({ inheritAttrs: false });
 const props = defineProps<VFileProps>();
@@ -15,11 +15,10 @@ const handleCancel = () => {
   visible.value = false;
 };
 
-const fileListRef = ref();
+const fileListRef = ref<InstanceType<typeof VFileList>>();
 const handleSelected = () => {
   emit('selected', fileListRef.value?.selected() || []);
   visible.value = false;
-  fileListRef.value = null;
 };
 
 defineExpose({
@@ -35,7 +34,7 @@ defineExpose({
 <template>
   <VDialog v-model="visible" title="文件管理" :width="800" destroy-on-close>
     <div style="height: 680px">
-      <VFileList ref="fileListRef" v-bind="props" v-on="$attrs" />
+      <VFileList ref="fileListRef" v-bind="{ ...$attrs, ...props }" />
     </div>
     <template #footer>
       <VButton @click="handleCancel">取消</VButton>

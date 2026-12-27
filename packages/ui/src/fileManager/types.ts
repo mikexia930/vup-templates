@@ -35,7 +35,7 @@ export interface IFileSelectItem {
 export interface VFileProps {
   type: EFileType;
   suffixes: string[];
-  limit?: number;
+  limit?: number | undefined;
   selected: IFileSelectItem[];
   list: IFileSelectItem[];
   pagination: {

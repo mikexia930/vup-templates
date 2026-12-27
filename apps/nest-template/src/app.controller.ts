@@ -1,5 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
-import type { AppService } from './app.service';
+// eslint-disable-next-line ts/consistent-type-imports -- Nest 通过运行时参数类型注入服务。
+import { AppService } from './app.service';
 
 @Controller()
 export class AppController {

@@ -1,7 +1,7 @@
 {
   "name": "example-qiankun",
   "description": "qiankun example for vup templates",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "private": true,
   "keywords": [],
@@ -9,13 +9,17 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "vue-tsc --noEmit && vite build",
+    "type-check": "vue-tsc --noEmit",
     "lint": "eslint src/ --ext .vue,.ts,.js",
     "lint:fix": "eslint src/ --ext .vue,.ts,.js --fix",
     "format": "prettier --write \"src/**/*.{js,ts,vue,json,css,scss}\"",
     "format:check": "prettier --check \"src/**/*.{js,ts,vue,json,css,scss}\""
   },
-  "dependencies": {},
+  "dependencies": {
+    "vue": "catalog:",
+    "vue-router": "catalog:"
+  },
   "devDependencies": {
     "vite-plugin-qiankun": "^1.0.15"
   }

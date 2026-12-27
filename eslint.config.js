@@ -13,6 +13,9 @@ export default antfu({
     'node/prefer-global/process': 'off',
     'no-console': 'off',
     'no-alert': 'off',
+    // 模板缩进和标签换行由 Prettier 处理，避免两个工具反复改写。
+    'vue/html-indent': 'off',
+    'vue/html-closing-bracket-newline': 'off',
     'vue/html-self-closing': 'off',
     'vue/singleline-html-element-content-newline': 'off',
     'vue/multiline-html-element-content-newline': 'off',

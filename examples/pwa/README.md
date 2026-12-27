@@ -1,42 +1,27 @@
-# PWA Example
+# PWA 示例
 
-`examples/pwa` 是一个只演示 `@vup/pwa` 的最小 Vue 示例。
+在工作区根目录运行 `vup package add pwa`，选择 `@vup/pwa`。已有该包时跳过。运行
+`vup example add pwa`，选择 `example-pwa`，然后运行 `pnpm install`。
 
-可通过 `vup example pwa` 获取或查看该参考示例。
-
-## 说明
-
-- 构建时会生成 `manifest.webmanifest`、`sw.js`
-- 生产环境启动时会注册 service worker
-- 默认使用 `@vup/pwa`
-  约定的图标路径：`public/pwa/icon-192.png`、`public/pwa/icon-512.png`、`public/pwa/icon-512-maskable.png`
-- 页面只保留一个介绍路由，用来说明这层能力的定位
-
-## 启动
+进入示例目录（这里是 `examples/pwa`）。`pnpm dev` 默认不注册 Service
+Worker，验证离线和更新请用生产构建。
 
 ```bash
-pnpm --filter example-pwa dev
+pnpm build
+pnpm preview --port 9392
 ```
 
-默认端口：`9392`
+1. 在新浏览器配置中访问 `http://localhost:9392`。首次安装后看到 “Ready to use
+   offline”。检查 `manifest.webmanifest`、`public/pwa/` 对应的三个图标和 `sw.js`
+   均可访问。
+2. 在浏览器开发者工具中断网，刷新页面应能看到介绍页。默认只预缓存静态资源，业务接口仍需网络。
+3. 恢复联网，修改页面文字后在另一终端重新构建。在 Application → Service
+   Workers 中点击 Update。出现 “New version
+   available” 后点击更新按钮，页面应自动刷新并显示新文字。
 
-注意：开发模式默认不会注册 PWA，因此通常看不到浏览器安装入口。请使用构建产物预览验证：
+还可在两个新浏览器配置中分别验证更新。首次安装后不刷新，重新构建并检查更新，点击按钮应进入新版。另一次先刷新使页面受控，出现更新提示后保持原页面打开，在第二个标签页打开同一地址，也应出现提示。点击一次即可切换到新版。
 
-```bash
-pnpm --filter example-pwa build
-pnpm --filter example-pwa preview -- --host 0.0.0.0 --port 9392
-```
-
-若浏览器仍未显示安装入口，请优先检查：
-
-- 当前访问地址是否为 `localhost` / `127.0.0.1` 或 HTTPS
-- 局域网 `http://192.168.*`、`http://10.*`、`http://172.*`
-  这类地址通常不属于安全上下文，浏览器不会注册 `service worker`
-- `Application` 面板里是否已注册 `service worker`
-- `manifest.webmanifest` 中的图标资源是否都能正常访问
-
-## 关键文件
-
-- `vite.config.js`：通过 `createVupPwaPlugin()` 接入 PWA
-- `src/main.ts`：生产环境下注册 `@vup/pwa/runtime`
-- `src/views/IntroPage.vue`：单页说明
+`vite.config.js` 按包名加载预设，支持自定义包目录。`src/App.vue`
+在根组件中注册一次并显示提示。即使只使用状态查询助手，也要在客户端入口显式调用一次
+`registerVupPwa()`。应用需直接声明
+`workbox-window`，以便官方虚拟模块在 pnpm 工作区解析它。部署时使用 HTTPS。

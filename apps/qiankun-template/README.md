@@ -1,136 +1,33 @@
-# Qiankun Template
+# Qiankun 基座
 
-基于 Vue 3 + Vite +
-qiankun 的微前端主应用模板。这个模板只负责基座能力：注册子应用、路由调度、挂载容器、生命周期观察、全局状态通信和样式隔离。
+在应用目录运行 `pnpm dev`，默认端口为
+`9307`。未设置子应用入口时，基座独立运行，不会请求本地示例。
 
-## 技术栈
+## 联调子应用
 
-- Vue 3
-- Vite
-- Vue Router
-- qiankun
-- Tailwind CSS + `_shared/assets/styles/theme`
-
-`vite-plugin-qiankun` 主要用于子应用适配；当前主应用通过 `qiankun`
-注册和调度子应用。
-
-## 快速开始
-
-启动主应用：
+已有子应用可直接使用它的入口。需要参考实现时，在工作区根目录运行：
 
 ```bash
-pnpm --dir apps/qiankun-template dev
-```
-
-默认地址：
-
-```txt
-http://localhost:9307
-```
-
-启动测试子应用：
-
-```bash
+vup example add qiankun
+pnpm install
 pnpm --dir examples/qiankun dev
 ```
 
-默认地址：
+在基座应用目录的 `.env.local` 中填入实际地址，重启基座：
 
-```txt
-http://localhost:9393
+```dotenv
+VITE_QIANKUN_CHILD_ENTRY=http://localhost:9393
 ```
 
-主应用默认把子应用 entry 指向 `http://localhost:9393`。如需替换：
+- `/auto/` 由 `registerMicroApps` 根据路由匹配并挂载。
+- `/manual/` 在页面进入时调用 `loadMicroApp`，离开时卸载。
+- 切换两页，点击“广播状态”检查子应用的信号值，再从子应用上报交互，确认基座显示最新消息。
 
-```bash
-VITE_QIANKUN_CHILD_ENTRY=http://localhost:9393 pnpm --dir apps/qiankun-template dev
-```
+接入自己的子应用时，在 `src/micro/config.ts` 核对应用名和路由前缀，在
+`src/micro/state.ts`
+对齐通信字段。子应用需要实现 qiankun 生命周期，跨域时需允许基座读取资源。
 
-## Demo 入口
+## 验证与构建
 
-- `/auto/`：通过 `registerMicroApps()` + `activeRule` 自动加载子应用
-- `/manual/`：通过 `loadMicroApp()` 手动加载子应用，离开页面时主动 `unmount()`
-
-页面中会展示：
-
-- 子应用注册信息：`name`、`entry`、`container`、`activeRule`
-- 生命周期日志：`beforeLoad`、`beforeMount`、`afterMount`、`beforeUnmount`、`afterUnmount`
-- 基座全局状态：通过 `initGlobalState()` 广播给子应用
-- 子应用上报：子应用通过 `props.setGlobalState()` 把交互事件回传给基座
-- 样式隔离策略：当前使用 `experimentalStyleIsolation`
-
-## 目录结构
-
-```txt
-apps/qiankun-template/
-├── src/
-│   ├── micro/
-│   │   ├── config.ts        # 子应用 entry、container、activeRule
-│   │   └── state.ts         # 基座状态、全局通信、生命周期日志
-│   ├── router/
-│   │   └── index.ts         # 主应用路由
-│   ├── views/
-│   │   ├── auto/Index.vue   # 自动加载容器
-│   │   └── manual/Index.vue # 手动加载容器
-│   ├── App.vue              # 基座壳和控制台
-│   └── main.ts              # 注册子应用、启动 qiankun
-├── index.html
-├── vite.config.js
-└── README.md
-```
-
-## 微前端模型
-
-qiankun 基座本身是一个普通 Vue 应用。它提供页面壳、导航、权限、状态和挂载容器；子应用通过 qiankun 生命周期挂载到指定 DOM 节点。
-
-它不是 iframe。iframe 会创建独立文档环境；qiankun 会拉取子应用资源，在当前页面中按生命周期挂载和卸载，因此主子应用可以共享路由上下文、全局状态和更统一的用户体验。
-
-## 子应用要求
-
-子应用需要支持 qiankun 生命周期。可通过 `vup example qiankun`
-获取参考示例；`examples/qiankun` 已经提供最小实现：
-
-```ts
-renderWithQiankun({
-  bootstrap() {},
-  mount(props) {
-    // mount Vue app into props.container
-  },
-  unmount() {
-    // app.unmount()
-  },
-  update() {},
-});
-```
-
-主应用会传入：
-
-- `baseRoute`：子应用路由 base
-- `host`：来源基座
-- `mode`：`auto` 或 `manual`
-
-`examples/qiankun` 会根据 `mode` 渲染不同页面：
-
-- 自动加载：渲染自动加载子页面
-- 手动加载：渲染手动加载子页面
-
-子应用通过 `props.onGlobalStateChange(callback, true)` 接收基座状态，通过
-`props.setGlobalState({ childReport })`
-上报交互事件。基座右侧面板会展示最近一次子应用上报。
-
-## 构建
-
-```bash
-pnpm --dir apps/qiankun-template build
-```
-
-产物输出到 `.output/`。
-
-## 开发建议
-
-- 子应用清单集中放在 `src/micro/config.ts`
-- 生命周期和通信状态集中放在 `src/micro/state.ts`
-- 主应用只声明自己的路由，子应用内部路由交给子应用管理
-- 手动加载时必须在页面卸载时调用 `microApp.unmount()`
-- 样式优先使用 Tailwind CSS 和 `_shared/assets/styles/theme` 语义 token
-- 主应用与子应用可以独立部署，生产环境只需要替换子应用 `entry`
+`pnpm test` 验证入口配置。运行 `pnpm build` 前设置目标环境的入口，产物输出到
+`.output/`。部署时将基座的前端路由回退到 `index.html`。

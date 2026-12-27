@@ -1,6 +1,6 @@
 {
   "name": "capacitor",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Cross-platform mobile app development using Capacitor framework",
   "private": true,
   "type": "module",
@@ -9,11 +9,13 @@
   "license": "MIT",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "lint": "eslint src/ --ext .vue,.ts,.js",
-    "lint:fix": "eslint src/ --ext .vue,.ts,.js --fix",
-    "format": "prettier --write \"src/**/*.{js,ts,vue,json,css,scss}\"",
-    "format:check": "prettier --check \"src/**/*.{js,ts,vue,json,css,scss}\"",
+    "test": "node --test",
+    "build": "vue-tsc --noEmit && vite build",
+    "type-check": "vue-tsc --noEmit",
+    "lint": "eslint src/ --ext .vue,.ts,.js,.mjs",
+    "lint:fix": "eslint src/ --ext .vue,.ts,.js,.mjs --fix",
+    "format": "prettier --write \"src/**/*.{js,mjs,ts,vue,json,css,scss}\"",
+    "format:check": "prettier --check \"src/**/*.{js,mjs,ts,vue,json,css,scss}\"",
     "ios:add": "npx cap add ios",
     "ios:build": "pnpm build && npx cap sync ios",
     "ios:open": "npx cap open ios",
@@ -24,17 +26,12 @@
     "android": "pnpm android:build && pnpm android:open"
   },
   "dependencies": {
-    "pinia": "^3.0.4",
-    "vue": "^3.5.13",
-    "vue-i18n": "^11.1.11",
-    "vue-router": "^4.5.0",
-    "@capacitor/preferences": "^7.0.4",
+    "vue": "catalog:",
+    "vue-i18n": "catalog:",
+    "vue-router": "catalog:",
     "@capacitor/android": "^7.4.3",
-    "@capacitor/camera": "^7.0.5",
     "@capacitor/core": "^7.6.0",
-    "@capacitor/ios": "^7.4.3",
-    "@capacitor/splash-screen": "^7.0.5",
-    "@ionic/vue-router": "^8.7.7"
+    "@capacitor/ios": "^7.4.3"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.6.0"
