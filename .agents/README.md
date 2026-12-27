@@ -1,16 +1,25 @@
 # VUP 协作指令
 
-在工作区根目录运行 `vup skill init`，再运行 `vup skill add` 选择 AI 工具。
+在工作区根目录运行 `vup skill init`，再按使用的工具选择一条命令。
 
-- `vup skill init` 复制 `.agents/`
-  下的项目事实和规则。CLI 不会扫描已有应用。首次协作时由 AI 核对实际成员，补充
-  [项目事实](./project.md)。
-- `vup skill add` 从模板的 `ai.md` 生成根目录的 `AGENTS.md` 或
-  `CLAUDE.md`。入口模板本身不随初始化复制。
-- `vup skill update` 更新 `_core/`
-  下的内置规则，保留项目事实和根目录入口。需要刷新入口时，先比较本地改动，再运行
-  `vup skill add`。
+| 工具   | 命令                           | 生成文件                     |
+| ------ | ------------------------------ | ---------------------------- |
+| OpenAI | `vup skill add --model openai` | `AGENTS.md`                  |
+| Claude | `vup skill add --model claude` | `CLAUDE.md`                  |
+| Cursor | `vup skill add --model cursor` | `AGENTS.md`、`.cursorignore` |
 
-维护指令时，入口只保留加载顺序、任务路由和协作边界。通用规则放
-`_core/rules/`，独立任务放 `_core/tasks/`，仅在平台有特殊约定时添加
-`_core/stacks/` 说明。项目长期决策由项目自行记录，模板不预建 `MEMORY.md`。
+交互式终端可运行 `vup skill add` 手动选择。旧版 CLI 若不支持 `--model` 或
+`--template`，请用交互方式选择工具或模板。
+
+入口来自模板缓存中的
+`ai.md`。首次协作时，AI 核对实际目录和依赖，补充[项目事实](./project.md)。长期决策按需写入根目录
+`MEMORY.md`。
+
+## 更新已有指令
+
+1. 要获取远程新版，先运行 `vup template update` 刷新模板缓存。
+2. 运行 `vup skill update`，按提示选择更新方式。只更新
+   `_core/`，全量替换会移除其中额外的文件。项目事实、根目录入口和 `MEMORY.md`
+   保留。
+3. 如果入口仍引用旧规则或已移除的包，先比较项目自定义内容，再重新运行对应的
+   `vup skill add` 命令。已有文件逐个确认，回车保留原文件。
